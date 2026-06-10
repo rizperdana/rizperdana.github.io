@@ -8,7 +8,7 @@
         "https://rizperdana.github.io/",
         "Greater Yogyakarta"
     ],
-    "summary": "Senior Software Engineer with 6+ years of experience building and scaling B2B SaaS products, marketplaces, and backend systems. I specialize in Python-based backend engineering, API design, database optimization, and full-stack development, with hands-on experience across AWS, Docker, CI/CD, and AI/LLM integration. At SourceSage, I work on high-volume B2B systems, improving performance, reliability, deployment workflows, and product capabilities while working across both backend and frontend. I enjoy taking ownership of complex engineering problems, understanding how systems behave in production, and turning business requirements into software that is simple, reliable, and scalable.",
+    "summary": "Senior Software Engineer with 8 years of experience building and scaling B2B SaaS products, marketplaces, and backend systems. I specialize in Python-based backend engineering, API design, database optimization, and full-stack development, with hands-on experience across AWS, Docker, CI/CD, and AI/LLM integration. At SourceSage, I work on high-volume B2B systems, improving performance, reliability, deployment workflows, and product capabilities while working across both backend and frontend. I enjoy taking ownership of complex engineering problems, understanding how systems behave in production, and turning business requirements into software that is simple, reliable, and scalable.",
     "top_skills": [
         "Application Programming Interfaces (API)",
         "Representational State Transfer (REST)",
@@ -37,7 +37,7 @@
             "company": "Binar Academy",
             "title": "Software Engineer",
             "location": "Jakarta, Indonesia",
-            "period": "February 2020 - February 2022 (2 years 1 month)",
+            "period": "February 2020 - February 2022 (2 years)",
             "achievements": [
                 "Developed full-stack microservices, REST APIs, and web applications for client projects.",
                 "Improved API contracts and deployment workflows, increasing cross-team delivery efficiency by 30%.",
@@ -48,7 +48,7 @@
             "company": "PT Gamatechno Indonesia",
             "title": "Software Engineer",
             "location": "Yogyakarta, Indonesia",
-            "period": "February 2018 - February 2020 (2 years 1 month)",
+            "period": "February 2018 - February 2020 (2 years)",
             "achievements": [
                 "Built and deployed full-stack web applications serving thousands of daily active users.",
                 "Developed REST APIs, authentication, and data protection systems.",
