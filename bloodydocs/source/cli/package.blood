@@ -1,0 +1,8 @@
+Package {
+    name: "bloodydocs-cli"
+    src: "."
+    entry: "cli.main"
+    version: "0.1.0"
+    caps: [.Stdio, .Fs, .Env, .Process]
+    deps: [Dep { name: "bloodydocs" }]
+}

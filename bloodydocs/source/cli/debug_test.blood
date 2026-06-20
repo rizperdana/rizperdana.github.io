@@ -1,0 +1,19 @@
+namespace cli
+
+test "session load keeps doc" {
+    provide { std.sys.Host } {
+        let data = std.sys.Fs.read("/home/anon/Documents/Rizki_Perdana_CV (11).pdf") ?? []
+        assert data.len() > 1000
+        let s = bloodydocs.Session.new()
+        let nm = bloodydocs.vec_u8_from_str("cv.pdf")
+        let idx = bloodydocs.op_load(mut s, nm.view_of(), data.view_of())
+        assert idx == 1u32
+        assert s.docs.len() == 1u64
+        let rc = bloodydocs.op_inspect(mut s, idx)
+        if rc != 0u32 {
+            let msg = std.text.from_utf8_lossy(s.err.view_of())
+            std.sys.Stdio.write_out("inspect err: $msg\n")?
+        }
+        assert rc == 0u32
+    }
+}

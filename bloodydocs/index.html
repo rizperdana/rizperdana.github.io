@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BloodyDocs · PDF workbench in Blood</title>
+<meta name="description" content="Merge, split, rotate, resize, crop, compress and extract PDFs in your browser. The engine is compiled from the Blood language to WebAssembly; files never leave the tab.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Onest:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#strip-title">Skip to pages</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="./">BloodyDocs</a>
+    <span class="engine-chip" id="engine-chip" role="status" aria-live="polite">
+      <span class="chip-dot" aria-hidden="true"></span><span id="engine-text">loading engine</span>
+    </span>
+    <nav class="topnav" aria-label="Elsewhere">
+      <a href="https://github.com/rizperdana/rizperdana.github.io/tree/main/bloodydocs/source">Source</a>
+      <a href="https://blood-lang.org/">Blood language</a>
+    </nav>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="rail rail-sources" aria-labelledby="sources-title">
+    <h2 class="rail-title" id="sources-title">Sources</h2>
+    <label class="dropzone" id="dropzone" for="file-input">
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+      <span class="dropzone-strong">Drop PDFs or images</span>
+      <span class="dropzone-hint">or choose files from disk</span>
+      <input class="visually-hidden" id="file-input" type="file" multiple accept=".pdf,application/pdf,image/png,image/jpeg,image/gif,image/webp,image/bmp,image/qoi,image/x-portable-pixmap">
+    </label>
+
+    <div class="source-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-blank">Blank page</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-clear" disabled>Clear all</button>
+    </div>
+
+    <div class="alert" id="load-error" role="alert" hidden></div>
+    <ul class="source-list" id="source-list" aria-label="Loaded files"></ul>
+    <p class="rail-note">Nothing is uploaded. Parsing, rebuilding and text extraction run in this tab.</p>
+  </section>
+
+  <section class="stage" aria-labelledby="strip-title">
+    <div class="stage-head">
+      <div>
+        <h2 class="stage-title" id="strip-title">Pages</h2>
+        <p class="stage-sub" id="strip-summary">No pages yet</p>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="Batch actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-rot-all" disabled>Rotate all right</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-rot" disabled>Reset rotation</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-rot" disabled>Remove rotated</button>
+      </div>
+    </div>
+
+    <div class="strip" id="page-strip" role="list" aria-label="Page order"></div>
+
+    <div class="empty-state" id="empty-state">
+      <p class="empty-lead">Add a PDF or an image to start.</p>
+      <p>Then reorder pages, rotate, crop, fit them to a paper size, or pull the text layer out.</p>
+    </div>
+  </section>
+
+  <aside class="rail rail-build" aria-labelledby="build-title">
+    <h2 class="rail-title" id="build-title">Build</h2>
+
+    <fieldset class="group">
+      <legend>Paper size</legend>
+      <div class="seg" role="radiogroup" aria-label="Paper size">
+        <label class="seg-item"><input type="radio" name="size" value="keep" checked><span>Keep</span></label>
+        <label class="seg-item"><input type="radio" name="size" value="a4"><span>A4</span></label>
+        <label class="seg-item"><input type="radio" name="size" value="letter"><span>Letter</span></label>
+        <label class="seg-item"><input type="radio" name="size" value="custom"><span>Custom</span></label>
+      </div>
+      <div class="size-row" id="size-row" hidden>
+        <label class="field"><span>Width, pt</span><input id="size-w" type="number" min="36" max="14400" step="1" value="595" inputmode="numeric"></label>
+        <label class="field"><span>Height, pt</span><input id="size-h" type="number" min="36" max="14400" step="1" value="842" inputmode="numeric"></label>
+      </div>
+      <label class="check" id="stretch-row" hidden><input type="checkbox" id="opt-stretch"><span>Stretch to fill instead of fitting</span></label>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Crop margins</legend>
+      <div class="margin-grid">
+        <label class="field"><span>Top, pt</span><input id="m-top" type="number" min="0" max="2000" step="1" value="0" inputmode="numeric"></label>
+        <label class="field"><span>Right, pt</span><input id="m-right" type="number" min="0" max="2000" step="1" value="0" inputmode="numeric"></label>
+        <label class="field"><span>Bottom, pt</span><input id="m-bottom" type="number" min="0" max="2000" step="1" value="0" inputmode="numeric"></label>
+        <label class="field"><span>Left, pt</span><input id="m-left" type="number" min="0" max="2000" step="1" value="0" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Output</legend>
+      <div class="seg" role="radiogroup" aria-label="Output mode">
+        <label class="seg-item"><input type="radio" name="mode" value="one" checked><span>One PDF</span></label>
+        <label class="seg-item"><input type="radio" name="mode" value="each"><span>One per page</span></label>
+      </div>
+      <label class="field"><span>Background fill</span><input id="opt-bg" type="text" value="#ffffff" maxlength="7" spellcheck="false" autocomplete="off"></label>
+      <div class="check-row">
+        <label class="check"><input type="checkbox" id="opt-compress"><span>Recompress streams</span></label>
+      </div>
+    </fieldset>
+
+    <button type="button" class="btn btn-primary btn-build" id="btn-build" disabled>
+      <span id="btn-build-label">Build PDF</span>
+    </button>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="alert" id="build-error" role="alert" hidden></div>
+
+    <div class="result" id="result" hidden>
+      <div class="result-head">
+        <span class="result-name" id="result-name"></span>
+        <span class="result-size num" id="result-size"></span>
+      </div>
+      <a class="btn btn-primary btn-download" id="result-download" download>Download</a>
+      <ul class="result-list" id="result-list"></ul>
+      <dl class="result-facts" id="result-facts"></dl>
+    </div>
+  </aside>
+</main>
+
+<template id="tpl-source-doc">
+  <li class="source-item">
+    <div class="source-main">
+      <span class="source-name"></span>
+      <span class="source-meta num"></span>
+    </div>
+    <div class="source-btns">
+      <button type="button" class="btn btn-ghost btn-xs" data-act="append">Append</button>
+      <button type="button" class="btn btn-ghost btn-xs" data-act="text">Text</button>
+      <button type="button" class="btn btn-ghost btn-xs" data-act="inspect">Info</button>
+    </div>
+  </li>
+</template>
+
+<template id="tpl-page-card">
+  <div class="page-card" role="listitem">
+    <div class="page-sheet" aria-hidden="true">
+      <span class="sheet-num"></span>
+      <span class="sheet-dim num"></span>
+      <span class="sheet-rot" hidden></span>
+    </div>
+    <div class="page-meta">
+      <span class="page-src"></span>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="icon-btn" data-act="rotl" title="Rotate left" aria-label="Rotate page left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>
+      </button>
+      <button type="button" class="icon-btn" data-act="rotr" title="Rotate right" aria-label="Rotate page right">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/></svg>
+      </button>
+      <button type="button" class="icon-btn" data-act="left" title="Move earlier" aria-label="Move page earlier">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="icon-btn" data-act="right" title="Move later" aria-label="Move page later">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="icon-btn" data-act="dup" title="Duplicate page" aria-label="Duplicate page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+      </button>
+      <button type="button" class="icon-btn icon-btn-danger" data-act="rm" title="Remove page" aria-label="Remove page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<div class="dialog" id="text-dialog" role="dialog" aria-modal="true" aria-labelledby="text-dialog-title" hidden>
+  <div class="dialog-panel">
+    <div class="dialog-head">
+      <h2 id="text-dialog-title">Text layer</h2>
+      <button type="button" class="icon-btn" id="text-close" aria-label="Close text panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="dialog-sub" id="text-dialog-sub"></p>
+    <pre class="text-out" id="text-out" tabindex="0"></pre>
+    <div class="dialog-foot">
+      <a class="btn btn-primary" id="text-download" download>Download .txt</a>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>BloodyDocs runs on the Blood language, compiled to WebAssembly. No server round-trip.</span>
+    <a href="https://github.com/rizperdana/rizperdana.github.io/tree/main/bloodydocs/source">Read the engine source</a>
+  </div>
+</footer>
+</body>
+</html>

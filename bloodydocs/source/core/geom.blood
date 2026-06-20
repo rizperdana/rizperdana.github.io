@@ -1,0 +1,110 @@
+/// Page geometry helpers: boxes, rotation, number spans.
+namespace bloodydocs
+
+@derive(Copy)
+pub struct Box {
+    pub x0: f64,
+    pub y0: f64,
+    pub x1: f64,
+    pub y1: f64,
+}
+
+pub fn Box.w(b: Box) -> f64 { b.x1 - b.x0 }
+pub fn Box.h(b: Box) -> f64 { b.y1 - b.y0 }
+
+pub fn default_box() -> Box {
+    Box { x0: 0.0, y0: 0.0, x1: 612.0, y1: 792.0 }
+}
+
+/// Reads a number object from the arena (Int, or Real parsed from its span).
+pub fn obj_f64(data: [u8], doc: pdf.Doc, id: pdf.ObjId) -> f64 {
+    match pdf.arena_get(doc.arena, id) {
+        .Int(v) => v.to_f64(),
+        .Real(sp) => {
+            let s = pdf.span_to_str_lossy(data, doc.arena.pool(), doc.objstm_pool.view_of(), sp)
+            std.num.parse_f64(s.trim()) ?? 0.0
+        },
+        _ => 0.0,
+    }
+}
+
+pub fn rect4(data: [u8], mut doc: pdf.Doc, id: pdf.ObjId) -> Option<Box> fails { Failure } {
+    let res = pdf.resolve_obj(data, mut doc, id) catch { e => fail fail_pdf(e) }
+    let .Array { start, len } = pdf.arena_get(doc.arena, res) else { return .None }
+    if len < 4u32 { return .None }
+    let s = start.to_u64()
+    let items = doc.arena.items()
+    if s > items.len() || 4u64 > items.len() - s { return .None }
+    let r0 = items[s]
+    let r1 = items[s + 1u64]
+    let r2 = items[s + 2u64]
+    let r3 = items[s + 3u64]
+    let i0 = pdf.resolve_obj(data, mut doc, r0) catch { e => fail fail_pdf(e) }
+    let i1 = pdf.resolve_obj(data, mut doc, r1) catch { e => fail fail_pdf(e) }
+    let i2 = pdf.resolve_obj(data, mut doc, r2) catch { e => fail fail_pdf(e) }
+    let i3 = pdf.resolve_obj(data, mut doc, r3) catch { e => fail fail_pdf(e) }
+    let a = obj_f64(data, doc, i0)
+    let b = obj_f64(data, doc, i1)
+    let c = obj_f64(data, doc, i2)
+    let d = obj_f64(data, doc, i3)
+    if !std.f64.is_finite(a) || !std.f64.is_finite(b) || !std.f64.is_finite(c) || !std.f64.is_finite(d) {
+        return .None
+    }
+    .Some(Box { x0: std.f64.min(a, c), y0: std.f64.min(b, d), x1: std.f64.max(a, c), y1: std.f64.max(b, d) })
+}
+
+/// Effective MediaBox of a page (own value, then inherited, then US Letter).
+pub fn page_media(data: [u8], mut doc: pdf.Doc, p: pdf.PageInfo, pid: pdf.ObjId) -> Box fails { Failure } {
+    let os = doc.objstm_pool.view_of()
+    let own = pdf.dict_get(data, doc.arena, os, pid, "MediaBox")
+    let id_opt: Option<pdf.ObjId> = match own {
+        .Some(v) => .Some(v),
+        .None => p.inh_mediabox,
+    }
+    if id_opt is .Some(id) {
+        match rect4(data, mut doc, id)? {
+            .Some(b) => if b.w() > 1.0 && b.h() > 1.0 { return b },
+            .None => {},
+        }
+    }
+    default_box()
+}
+
+pub fn page_crop(data: [u8], mut doc: pdf.Doc, p: pdf.PageInfo, pid: pdf.ObjId) -> Option<Box> fails { Failure } {
+    let os = doc.objstm_pool.view_of()
+    let own = pdf.dict_get(data, doc.arena, os, pid, "CropBox")
+    let id_opt: Option<pdf.ObjId> = match own {
+        .Some(v) => .Some(v),
+        .None => p.inh_cropbox,
+    }
+    if id_opt is .Some(id) {
+        match rect4(data, mut doc, id)? {
+            .Some(b) => if b.w() > 1.0 && b.h() > 1.0 { return .Some(b) },
+            .None => {},
+        }
+    }
+    .None
+}
+
+/// Effective page /Rotate in degrees (may be any multiple of 90, negative allowed).
+pub fn page_rotate(data: [u8], mut doc: pdf.Doc, p: pdf.PageInfo, pid: pdf.ObjId) -> i64 fails { Failure } {
+    let os = doc.objstm_pool.view_of()
+    match pdf.dict_get(data, doc.arena, os, pid, "Rotate") {
+        .Some(rid) => {
+            let rr = pdf.resolve_obj(data, mut doc, rid) catch { e => fail fail_pdf(e) }
+            match pdf.arena_get(doc.arena, rr) {
+                .Int(v) => v,
+                _ => p.inh_rotate ?? 0i64,
+            }
+        },
+        .None => p.inh_rotate ?? 0i64,
+    }
+}
+
+/// Normalize any rotation value to 0/90/180/270.
+pub fn norm_rot(v: i64) -> i64 {
+    let r = v % 360
+    let p = if r < 0 { r + 360 } else { r }
+    let q = (p / 90) * 90
+    if q == 90 || q == 180 || q == 270 { q } else { 0 }
+}

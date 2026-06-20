@@ -1,0 +1,237 @@
+/// Shared helpers: error type, JSON escaping, number formatting, byte buffers.
+namespace bloodydocs
+
+pub enum Failure {
+    Bad { msg: str },
+    Op { msg: str },
+}
+
+pub fn fail_pdf(e: pdf.Error) -> Failure {
+    Failure.Op { msg: pdf.format_pdf_error(e) }
+}
+
+pub fn fail_zip(e: zip.Error) -> Failure {
+    Failure.Bad { msg: "zip: ${std.text.show(e)}" }
+}
+
+pub fn fail_image(e: image.Error) -> Failure {
+    Failure.Bad { msg: "image: ${std.text.show(e)}" }
+}
+
+pub fn failure_msg(f: Failure) -> str {
+    match f {
+        .Bad { msg } => msg.clone(),
+        .Op { msg } => msg.clone(),
+    }
+}
+
+pub fn is_ws(b: u8) -> bool {
+    b == ' ' || b == '\n' || b == '\r' || b == '\t'
+}
+
+pub fn trim_ascii(s: [u8]) -> [u8] {
+    let a: u64 = 0
+    let b: u64 = s.len()
+    while a < b && is_ws(s[a]) { a += 1 }
+    while b > a && is_ws(s[b - 1]) { b -= 1 }
+    s[a..b]
+}
+
+/// Parse an integer in [lo, hi], rejecting anything with trailing junk.
+pub fn parse_int_clamped(s: [u8], lo: i64, hi: i64, fallback: i64) -> i64 {
+    let t = trim_ascii(s)
+    if t.len() == 0 || t.len() > 18 { return fallback }
+    let neg = false
+    let i: u64 = 0
+    if t[0] == '-' {
+        if lo >= 0 { return fallback }
+        neg = true
+        i = 1
+        if i >= t.len() { return fallback }
+    } else if t[0] == '+' {
+        i = 1
+        if i >= t.len() { return fallback }
+    }
+    let acc: u64 = 0
+    while i < t.len() {
+        let b = t[i]
+        if b < '0' || b > '9' { return fallback }
+        acc = acc * 10 + (b - '0').to_u64()
+        if acc > 9_007_199_254_740_991 { return fallback }
+        i += 1
+    }
+    let v: i64 = if neg { 0i64 - acc.to_i64() } else { acc.to_i64() }
+    if v < lo || v > hi { return fallback }
+    v
+}
+
+pub fn parse_u64(s: [u8], fallback: u64) -> u64 {
+    let t = trim_ascii(s)
+    if t.len() == 0 || t.len() > 19 { return fallback }
+    let acc: u64 = 0
+    for i in 0..t.len() {
+        let b = t[i]
+        if b < '0' || b > '9' { return fallback }
+        acc = acc * 10 + (b - '0').to_u64()
+    }
+    acc
+}
+
+/// Fixed-point formatting with at most `places` decimals, trailing zeros trimmed.
+pub fn fmt_fixed(x: f64, places: u64) -> str {
+    if !std.f64.is_finite(x) { return "0" }
+    let neg = x < 0.0
+    let scale = 1.0f64
+    for _ in 0..places { scale = scale * 10.0 }
+    let a = std.f64.abs(x)
+    let r = std.f64.round(a * scale) / scale
+    let ip = r.to_i64()
+    let frac = std.f64.round((r - ip.to_f64()) * scale).to_i64()
+    let body = if places == 0 {
+        "$ip"
+    } else if frac == 0i64 {
+        "$ip"
+    } else {
+        let fs = fmt_frac(frac, places)
+        "${ip}.$fs"
+    }
+    if neg && r > 0.0 { "-$body" } else { body }
+}
+
+fn fmt_frac(frac: i64, places: u64) -> str {
+    let digits = "${frac}"
+    let want = places
+    if digits.len() >= want { return strip_trailing_zero(digits) }
+    let b = std.bytes.Bytes.new()
+    for _ in 0..(want - digits.len()) { b.push_byte('0') }
+    b.push_str(digits)
+    strip_trailing_zero(b.to_str() ?? "0")
+}
+
+fn strip_trailing_zero(s: str) -> str {
+    let end = s.len()
+    while end > 0 && s.byte(end - 1) == '0' { end -= 1 }
+    if end == 0 { return "0" }
+    if s.byte(end - 1) == '.' { end -= 1 }
+    s[0..end].clone()
+}
+
+pub fn fmt_num(x: f64) -> str {
+    fmt_fixed(x, 2u64)
+}
+
+pub fn fmt_pt(x: f64) -> str {
+    fmt_fixed(x, 4u64)
+}
+
+pub fn ratio_pct(before: u64, after: u64) -> str {
+    if before == 0 { return "0" }
+    let x = (after.to_f64() - before.to_f64()) * 100.0 / before.to_f64()
+    fmt_num(x)
+}
+
+/// Append `s` as a JSON string literal, escaping control bytes and quotes.
+pub fn push_json_str(mut out: std.bytes.Bytes, s: str) {
+    out.push_byte('"')
+    let n = s.len()
+    for i in 0..n {
+        let b = s.byte(i)
+        if b == '"' { out.push_str("\\\"") }
+        else if b == '\\' { out.push_str("\\\\") }
+        else if b == '\n' { out.push_str("\\n") }
+        else if b == '\r' { out.push_str("\\r") }
+        else if b == '\t' { out.push_str("\\t") }
+        else if b < 0x20u8 || b == 0x7fu8 { out.push_str("\\u00"); out.push_hex(b.to_u64(), 2u64, .Lower) }
+        else { out.push_byte(b) }
+    }
+    out.push_byte('"')
+}
+
+pub fn json_str(s: str) -> str {
+    let b = std.bytes.Bytes.new()
+    push_json_str(mut b, s)
+    b.to_str() ?? "\"\""
+}
+
+pub fn vec_u8_from_str(s: str) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    b.push_str(s)
+    b.into_vec()
+}
+
+pub fn vec_u8(bytes: [u8]) -> Vec<u8> {
+    let b = std.bytes.Bytes.with_capacity(bytes.len())
+    b.push_bytes(bytes)
+    b.into_vec()
+}
+
+pub fn vec_to_bytes(move v: Vec<u8>) -> std.bytes.Bytes {
+    std.bytes.Bytes.from_vec(move v)
+}
+
+/// 0xRRGGBB from bytes, fallback white.
+pub fn parse_hex_color(s: [u8], fallback: u32) -> u32 {
+    let t = trim_ascii(s)
+    let hex: [u8] = if t.len() > 0 && t[0] == '#' { t[1..t.len()] } else { t }
+    if hex.len() != 6 { return fallback }
+    let acc: u32 = 0
+    for i in 0..6 {
+        let b = hex[i]
+        let d: u32 = if b >= '0' && b <= '9' { (b - '0').to_u32() }
+            else if b >= 'a' && b <= 'f' { (b - 'a').to_u32() + 10 }
+            else if b >= 'A' && b <= 'F' { (b - 'A').to_u32() + 10 }
+            else { return fallback }
+        acc = (acc << 4) | d
+    }
+    acc
+}
+
+pub fn base_name(name: str) -> str {
+    let n = name.len()
+    let last = n
+    let i: u64 = 0
+    while i < n {
+        let c = name.byte(i)
+        if c == '/' || c == '\\' || c == ':' { last = i + 1 }
+        i += 1
+    }
+    if last < n { name[last..n].clone() } else { name.clone() }
+}
+
+pub fn base_no_ext(name: str) -> str {
+    let base = base_name(name)
+    let m = base.len()
+    let dot: u64 = m
+    while dot > 0 && base.byte(dot - 1) != '.' { dot -= 1 }
+    if dot > 1 && dot < m { base[0..dot - 1].clone() } else { base.clone() }
+}
+
+pub fn sanitize_file_name(name: str) -> str {
+    let b = std.bytes.Bytes.with_capacity(name.len() + 1)
+    for i in 0..name.len() {
+        let ch = name.byte(i)
+        if ch == '/' || ch == '\\' || ch == ':' || ch < 0x20u8 || ch == '"' || ch == '*' || ch == '?' || ch == '<' || ch == '>' || ch == '|' {
+            b.push_byte('_')
+        } else {
+            b.push_byte(ch)
+        }
+    }
+    let out = b.to_str() ?? "document"
+    if out.len() == 0 { "document" } else { out }
+}
+
+/// Byte ranges of `s` split on `sep` (no empty filtering).
+pub fn split_ranges(s: [u8], sep: u8) -> Vec<(u64, u64)> {
+    let out: Vec<(u64, u64)> = []
+    let start: u64 = 0
+    let i: u64 = 0
+    while i < s.len() {
+        if s[i] == sep {
+            out.push((start, i))
+            start = i + 1
+        }
+        i += 1
+    }
+    out.push((start, s.len()))
+    out
+}
