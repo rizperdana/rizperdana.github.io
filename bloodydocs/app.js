@@ -87,9 +87,9 @@ async function addFiles(fileList) {
       if (!res.ok) { errors.push(`${f.name}: ${res.error}`); continue; }
       okCount++;
       const list = state.engine.list();
-      // Is the new index in docs or imgs?
-      const isDoc = res.index <= list.docs.length && (list.docs[res.index - 1]?.name === sanitize(f.name));
-      if (isDoc) {
+      const isImage = (res.index & 0x80000000) !== 0;
+      const imgIndex = res.index & 0x7fffffff;
+      if (!isImage) {
         const d = { index: res.index, name: f.name, pages: list.docs[res.index - 1].pages, size: list.docs[res.index - 1].size, info: null };
         state.docs = state.docs.filter((x) => x.index !== d.index);
         state.docs.push(d);
@@ -107,13 +107,13 @@ async function addFiles(fileList) {
           }
         }
       } else {
-        const d = list.imgs[res.index - 1];
+        const d = list.imgs[imgIndex - 1];
         if (d) {
-          state.imgs = state.imgs.filter((x) => x.index !== res.index);
-          state.imgs.push({ index: res.index, name: f.name, w: d.w, h: d.h, size: d.size, format: d.format });
-          rememberImage(res.index, f);
+          state.imgs = state.imgs.filter((x) => x.index !== imgIndex);
+          state.imgs.push({ index: imgIndex, name: f.name, w: d.w, h: d.h, size: d.size, format: d.format });
+          rememberImage(imgIndex, f);
           state.pages.push({
-            kind: 'img', imgIndex: res.index, name: f.name,
+            kind: 'img', imgIndex, name: f.name,
             w: d.w, h: d.h, cw: d.w, ch: d.h, rot: 0, origRot: 0, baseRot: 0, bg: '#ffffff',
             id: state.nextId++,
           });

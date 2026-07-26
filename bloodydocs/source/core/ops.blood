@@ -80,7 +80,7 @@ pub fn op_load(mut s: Session, name: [u8], data: [u8]) -> u32 {
             s.imgs.push(ImgEntry { data: vec_u8(data), name: clean_name.clone(), format: image_fmt_code(h.format), w: h.w, h: h.h })
             true
         } catch { _ => { set_err(mut s, "not a readable image"); false } }
-        if hdr_ok { return s.imgs.len().to_u32() }
+        if hdr_ok { return s.imgs.len().to_u32() | 0x8000_0000u32 }
         return 0
     }
     set_err(mut s, "unsupported file type (expected PDF, PNG, JPEG, GIF, WebP, BMP, QOI or PPM)")
