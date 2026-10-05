@@ -198,7 +198,7 @@ pub fn build_from_plan(mut s: Session, plan: [u8]) -> u32 fails { Failure } {
         if plans.len() == 0 {
             fail Failure.Bad { msg: "no pages selected for ${f.name}" }
         }
-        let out: Vec<u8> = rebuild_multi(s.docs.view_of(), s.imgs.view_of(), plans, pp.compress)?
+        let out: Vec<u8> = rebuild_multi(s.docs.view_of(), s.imgs.view_of(), plans, pp.compress, pp.stamp)?
         s.out = out
         let meta = std.bytes.Bytes.new()
         meta.push_str("{\"files\":[{\"name\":")
@@ -216,7 +216,7 @@ pub fn build_from_plan(mut s: Session, plan: [u8]) -> u32 fails { Failure } {
         let f = pp.files[fi]
         let plans = pp.plans[f.plan_start.to_u64()..f.plan_end.to_u64()]
         if plans.len() == 0 { continue }
-        let out: Vec<u8> = rebuild_multi(s.docs.view_of(), s.imgs.view_of(), plans, pp.compress)?
+        let out: Vec<u8> = rebuild_multi(s.docs.view_of(), s.imgs.view_of(), plans, pp.compress, pp.stamp)?
         if count > 0 { meta.push_byte(',') }
         meta.push_str("{\"name\":")
         push_json_str(mut meta, f.name)
@@ -243,6 +243,14 @@ pub struct ParsedPlan {
     pub bg: u32,
     /// 0 = copy streams as-is, 1 = deflate unfiltered streams, 2 = re-deflate FlateDecode streams at level 9.
     pub compress: u32,
+    pub stamp: StampSpec,
+}
+
+fn field_bool(val: [u8], key: [u8], fallback: bool) -> bool {
+    let t = trim_ascii(val)
+    if bytes_is(t, "1") || bytes_is(t, "true") || bytes_is(t, "on") { true }
+    else if bytes_is(t, "0") || bytes_is(t, "false") || bytes_is(t, "off") { false }
+    else { let _ = key; fallback }
 }
 
 fn is_dash(f: [u8]) -> bool {
@@ -262,6 +270,7 @@ pub fn parse_plan(plan: [u8]) -> ParsedPlan fails { Failure } {
     let plans: Vec<Plan> = []
     let bg: u32 = 0xFF_FFFFu32
     let compress: u32 = 0u32
+    let stamp = StampSpec.none()
     let ranges = split_ranges(plan, '\n')
     let lines: Vec<(u64, u64)> = []
     for i in 0..ranges.len() {
@@ -285,6 +294,32 @@ pub fn parse_plan(plan: [u8]) -> ParsedPlan fails { Failure } {
             bg = parse_hex_color(val, 0xFF_FFFFu32)
         } else if bytes_is(key, "compress") {
             compress = parse_u64(val, 0u64).to_u32()
+        } else if bytes_is(key, "wm") {
+            // wm=on,text,size,RRGGBB,alpha,angle
+            let parts = split_ranges(val, ',')
+            if parts.len() > 0 {
+                stamp.wm_on = field_bool(val[parts[0].0..parts[0].1], key, false)
+            }
+            if parts.len() > 1 {
+                stamp.wm_text = std.text.from_utf8_lossy(trim_ascii(val[parts[1].0..parts[1].1]))
+            }
+            if parts.len() > 2 { stamp.wm_size = field_f64(val[parts[2].0..parts[2].1], 0.0) }
+            if parts.len() > 3 { stamp.wm_color = parse_hex_color(val[parts[3].0..parts[3].1], 0xB3261Eu32) }
+            if parts.len() > 4 { stamp.wm_alpha = field_f64(val[parts[4].0..parts[4].1], 0.15) }
+            if parts.len() > 5 { stamp.wm_angle = field_f64(val[parts[5].0..parts[5].1], 45.0) }
+        } else if bytes_is(key, "num") {
+            // num=on,text,size,RRGGBB,alpha,pos
+            let parts = split_ranges(val, ',')
+            if parts.len() > 0 {
+                stamp.num_on = field_bool(val[parts[0].0..parts[0].1], key, false)
+            }
+            if parts.len() > 1 {
+                stamp.num_text = std.text.from_utf8_lossy(trim_ascii(val[parts[1].0..parts[1].1]))
+            }
+            if parts.len() > 2 { stamp.num_size = field_f64(val[parts[2].0..parts[2].1], 11.0) }
+            if parts.len() > 3 { stamp.num_color = parse_hex_color(val[parts[3].0..parts[3].1], 0x333333u32) }
+            if parts.len() > 4 { stamp.num_alpha = field_f64(val[parts[4].0..parts[4].1], 1.0) }
+            if parts.len() > 5 { stamp.num_pos = parse_int_clamped(val[parts[5].0..parts[5].1], 0i64, 5i64, 0i64) }
         } else if bytes_is(key, "file") {
             let nm = std.text.from_utf8_lossy(val)
             if nm.len() == 0 { fail Failure.Bad { msg: "empty file name in plan" } }
@@ -366,7 +401,7 @@ pub fn parse_plan(plan: [u8]) -> ParsedPlan fails { Failure } {
             files[i].plan_end = end
         }
     }
-    ParsedPlan { files, plans, bg, compress }
+    ParsedPlan { files, plans, bg, compress, stamp }
 }
 
 fn read_u64_at(s: [u8], at: u64) -> u64 {

@@ -31,6 +31,30 @@ pub struct Plan {
     pub pad: f64,
 }
 
+/// Text stamps drawn on top of pages (watermark and page numbers).
+pub struct StampSpec {
+    pub wm_on: bool,
+    pub wm_text: str,
+    pub wm_size: f64,
+    pub wm_color: u32,
+    pub wm_alpha: f64,
+    pub wm_angle: f64,
+    pub num_on: bool,
+    pub num_text: str,
+    pub num_size: f64,
+    pub num_color: u32,
+    pub num_alpha: f64,
+    /// 0 bottom-center, 1 bottom-right, 2 bottom-left, 3 top-center, 4 top-right, 5 top-left.
+    pub num_pos: i64,
+}
+
+pub fn StampSpec.none() -> StampSpec {
+    StampSpec {
+        wm_on: false, wm_text: "", wm_size: 0.0, wm_color: 0xB3261Eu32, wm_alpha: 0.15f64, wm_angle: 45.0f64,
+        num_on: false, num_text: "", num_size: 11.0, num_color: 0x333333u32, num_alpha: 1.0f64, num_pos: 0i64,
+    }
+}
+
 pub fn Plan.copy_page(i: u64) -> Plan {
     Plan { src: i.to_i64(), doc: 0u64, img: 0u64, rot_delta: 0, has_crop: false, cx0: 0.0, cy0: 0.0, cx1: 0.0, cy1: 0.0, out_w: 0.0, out_h: 0.0, stretch: false, drop_annots: false, bg: 0xFF_FFFFu32, pad: 0.0 }
 }
@@ -593,6 +617,9 @@ fn emit_image_page(
     imgs: [ImgEntry],
     plan: Plan,
     new_id: u32,
+    stamp: StampSpec,
+    page_no: u64,
+    total_pages: u64,
 ) fails { Failure } {
     let ii = plan.img
     if ii >= imgs.len() { fail Failure.Bad { msg: "image index out of range" } }
@@ -655,10 +682,202 @@ fn emit_image_page(
     cb.push_str("q ${fmt_pt(r)} ${fmt_pt(g)} ${fmt_pt(bl)} rg 0 0 ${fmt_pt(pw)} ${fmt_pt(ph)} re f\n")
     cb.push_str("q ${fmt_pt(dw)} 0 0 ${fmt_pt(dh)} ${fmt_pt(ox)} ${fmt_pt(oy)} cm /Im0 Do Q\nQ\n")
     let cid = add_text_stream(mut b, cb.to_str() ?? "")
+    let stamp_c = build_stamp_content(plan, pw, ph, stamp, page_no, total_pages)
+    let sfid = 0u32
+    let sgs = 0u32
+    let scid = 0u32
+    if stamp_c.len() > 0 {
+        scid = add_text_stream(mut b, stamp_c)
+        let (fid, gid) = emit_stamp_res_objs(mut b, stamp.wm_alpha)
+        sfid = fid
+        sgs = gid
+    }
     write_head(mut b, new_id)
-    b.out.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${fmt_pt(pw)} ${fmt_pt(ph)} ] /Resources << /XObject << /Im0 ${xid} 0 R >> >> /Contents ${cid} 0 R >>")
+    if stamp_c.len() > 0 {
+        b.out.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${fmt_pt(pw)} ${fmt_pt(ph)} ] /Resources << /XObject << /Im0 ${xid} 0 R >> /Font << /BDF1 ${sfid} 0 R >> /ExtGState << /BDGS1 ${sgs} 0 R >> >> /Contents [ ")
+        b.out.push_u64(cid.to_u64())
+        b.out.push_str(" 0 R ")
+        b.out.push_u64(scid.to_u64())
+        b.out.push_str(" 0 R ] >>")
+    } else {
+        b.out.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${fmt_pt(pw)} ${fmt_pt(ph)} ] /Resources << /XObject << /Im0 ${xid} 0 R >> >> /Contents ${cid} 0 R >>")
+    }
     end_obj(mut b)
     b.kids.push(new_id)
+}
+
+// ---------- text stamps ----------
+
+fn pdf_str_escaped(s: str) -> str {
+    let b = std.bytes.Bytes.with_capacity(s.len() + 8)
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c == '(' { b.push_str("\\(") }
+        else if c == ')' { b.push_str("\\)") }
+        else if c == '\\' { b.push_str("\\\\") }
+        else if c < 32u8 || c > 126u8 { b.push_byte('?') }
+        else { b.push_byte(c) }
+    }
+    b.to_str() ?? ""
+}
+
+fn approx_text_width(s: str, size: f64) -> f64 {
+    let n = s.len().to_f64()
+    n * size * 0.5f64
+}
+
+/// Builds one appended content stream that draws the watermark and/or page number.
+/// `pw`/`ph` are the page size in display points before the page's own /Rotate is applied.
+fn build_stamp_content(plan: Plan, pw: f64, ph: f64, stamp: StampSpec, page_no: u64, total: u64) -> str {
+    let _ = plan
+    let b = std.bytes.Bytes.with_capacity(256)
+    if stamp.wm_on && stamp.wm_text.len() > 0 {
+        let (r, g, bl) = rgb_parts(stamp.wm_color)
+        let size = if stamp.wm_size > 0.0 { stamp.wm_size } else { std.f64.max(12.0, std.f64.min(pw, ph) * 0.12) }
+        let tw = approx_text_width(stamp.wm_text, size)
+        let rad = stamp.wm_angle * 3.141592653589793f64 / 180.0f64
+        let cs = std.f64.cos(rad)
+        let sn = std.f64.sin(rad)
+        let cx = pw / 2.0f64
+        let cy = ph / 2.0f64
+        let tx = cx - cs * tw / 2.0f64 + sn * size * 0.35f64
+        let ty = cy - sn * tw / 2.0f64 - cs * size * 0.35f64
+        let esc = pdf_str_escaped(stamp.wm_text)
+        b.push_str("q /BDGS1 gs\n")
+        b.push_str("BT /BDF1 ${fmt_pt(size)} Tf ${fmt_pt(r)} ${fmt_pt(g)} ${fmt_pt(bl)} rg\n")
+        b.push_str("${fmt_pt(cs)} ${fmt_pt(sn)} ${fmt_pt(0.0f64 - sn)} ${fmt_pt(cs)} ${fmt_pt(tx)} ${fmt_pt(ty)} Tm\n")
+        b.push_str("($esc) Tj ET Q\n")
+    }
+    if stamp.num_on && stamp.num_text.len() > 0 {
+        let (r, g, bl) = rgb_parts(stamp.num_color)
+        let size = std.f64.max(4.0, stamp.num_size)
+        let text = if stamp.num_text.contains("{n}") || stamp.num_text.contains("{t}") {
+            replace_placeholder(replace_placeholder(stamp.num_text, page_no, "{n}"), total, "{t}")
+        } else {
+            stamp.num_text.clone()
+        }
+        let esc = pdf_str_escaped(text)
+        let tw = approx_text_width(text, size)
+        let margin = 24.0f64
+        let x = if stamp.num_pos == 1i64 || stamp.num_pos == 4i64 { pw - margin - tw }
+            else if stamp.num_pos == 2i64 || stamp.num_pos == 5i64 { margin }
+            else { (pw - tw) / 2.0f64 }
+        let y = if stamp.num_pos == 3i64 || stamp.num_pos == 4i64 || stamp.num_pos == 5i64 { ph - margin - size }
+            else { margin }
+        b.push_str("q BT /BDF1 ${fmt_pt(size)} Tf ${fmt_pt(r)} ${fmt_pt(g)} ${fmt_pt(bl)} rg\n")
+        b.push_str("${fmt_pt(x)} ${fmt_pt(y)} Td ($esc) Tj ET Q\n")
+    }
+    b.to_str() ?? ""
+}
+
+fn emit_stamp_res_objs(mut b: Builder, alpha: f64) -> (u32, u32) {
+    let fid = alloc_id(mut b)
+    write_head(mut b, fid)
+    b.out.push_str("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    end_obj(mut b)
+    let gid = alloc_id(mut b)
+    write_head(mut b, gid)
+    let a = std.f64.max(0.01f64, std.f64.min(alpha, 1.0f64))
+    b.out.push_str("<< /Type /ExtGState /ca ${fmt_pt(a)} /CA ${fmt_pt(a)} >>")
+    end_obj(mut b)
+    (fid, gid)
+}
+
+/// Emits a page resource dict that keeps the source entries and adds /BDF1 font and /BDGS1 gs.
+fn emit_resources_stamp(
+    mut b: Builder,
+    docs: [DocEntry],
+    mut pdocs: Vec<PDoc>,
+    slot: u32,
+    res_opt: Option<pdf.ObjId>,
+    font_id: u32,
+    gs_id: u32,
+    mut map: Map<u64, u32>,
+    mut queue: Vec<Work>,
+) fails { Failure } {
+    let s = slot.to_u64()
+    let data = docs[pdocs[s].doc_idx].data.view_of()
+    let found_font = false
+    let found_gs = false
+    b.out.push_str("<< ")
+    if res_opt is .Some(rid) {
+        let rr = pdf.resolve_obj(data, mut pdocs[s].doc, rid) catch { e => fail fail_pdf(e) }
+        let ents = copy_dict_entries(pdocs[s].doc, rr)
+        for i in 0..ents.len() {
+            let (key, val) = ents[i]
+            let kname = raw_key(data, pdocs[s].doc, key)
+            if bytes_is(kname.view_of(), "Font") {
+                found_font = true
+                let fv = pdf.resolve_obj(data, mut pdocs[s].doc, val) catch { e => fail fail_pdf(e) }
+                let fents = copy_dict_entries(pdocs[s].doc, fv)
+                b.out.push_str("/Font << ")
+                for j in 0..fents.len() {
+                    let (fk, fval) = fents[j]
+                    emit_key(mut b, data, pdocs[s].doc, fk)
+                    b.out.push_byte(' ')
+                    emit_value(mut b, docs, pdocs.view_of(), slot, fval, mut map, mut queue, 1u64)?
+                    b.out.push_byte(' ')
+                }
+                b.out.push_str("/BDF1 ")
+                b.out.push_u64(font_id.to_u64())
+                b.out.push_str(" 0 R >> ")
+            } else if bytes_is(kname.view_of(), "ExtGState") {
+                found_gs = true
+                let gv = pdf.resolve_obj(data, mut pdocs[s].doc, val) catch { e => fail fail_pdf(e) }
+                let gents = copy_dict_entries(pdocs[s].doc, gv)
+                b.out.push_str("/ExtGState << ")
+                for j in 0..gents.len() {
+                    let (gk, gval) = gents[j]
+                    emit_key(mut b, data, pdocs[s].doc, gk)
+                    b.out.push_byte(' ')
+                    emit_value(mut b, docs, pdocs.view_of(), slot, gval, mut map, mut queue, 1u64)?
+                    b.out.push_byte(' ')
+                }
+                b.out.push_str("/BDGS1 ")
+                b.out.push_u64(gs_id.to_u64())
+                b.out.push_str(" 0 R >> ")
+            } else {
+                emit_name_bytes(mut b.out, kname.view_of())
+                b.out.push_byte(' ')
+                emit_value(mut b, docs, pdocs.view_of(), slot, val, mut map, mut queue, 1u64)?
+                b.out.push_byte(' ')
+            }
+        }
+    }
+    if !found_font {
+        b.out.push_str("/Font << /BDF1 ")
+        b.out.push_u64(font_id.to_u64())
+        b.out.push_str(" 0 R >> ")
+    }
+    if !found_gs {
+        b.out.push_str("/ExtGState << /BDGS1 ")
+        b.out.push_u64(gs_id.to_u64())
+        b.out.push_str(" 0 R >> ")
+    }
+    b.out.push_str(">>")
+}
+
+fn replace_placeholder(s: str, n: u64, token: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len() + 8)
+    let tlen = token.len()
+    let i: u64 = 0
+    while i < s.len() {
+        if i + tlen <= s.len() && match_token(s, i, token) {
+            out.push_str("${n}")
+            i += tlen
+        } else {
+            out.push_byte(s.byte(i))
+            i += 1
+        }
+    }
+    out.to_str() ?? ""
+}
+
+fn match_token(s: str, at: u64, token: str) -> bool {
+    for k in 0..token.len() {
+        if s.byte(at + k) != token.byte(k) { return false }
+    }
+    true
 }
 
 // ---------- pages ----------
@@ -671,6 +890,9 @@ fn emit_page(
     plan: Plan,
     mut map: Map<u64, u32>,
     mut queue: Vec<Work>,
+    stamp: StampSpec,
+    page_no: u64,
+    total_pages: u64,
 ) fails { Failure } {
     let new_id = alloc_id(mut b)
     if plan.src == -1i64 {
@@ -679,16 +901,28 @@ fn emit_page(
         let (r, g, bl) = rgb_parts(plan.bg)
         let content = "q ${fmt_pt(r)} ${fmt_pt(g)} ${fmt_pt(bl)} rg 0 0 ${fmt_pt(w)} ${fmt_pt(h)} re f Q\n"
         let cid = add_text_stream(mut b, content)
-        write_head(mut b, new_id)
-        b.out.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${fmt_pt(w)} ${fmt_pt(h)} ] /Resources << >> /Contents ")
-        b.out.push_u64(cid.to_u64())
-        b.out.push_str(" 0 R >>")
+        let stamp_c = build_stamp_content(plan, w, h, stamp, page_no, total_pages)
+        if stamp_c.len() > 0 {
+            let scid = add_text_stream(mut b, stamp_c)
+            let (sfid, sgs) = emit_stamp_res_objs(mut b, stamp.wm_alpha)
+            write_head(mut b, new_id)
+            b.out.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${fmt_pt(w)} ${fmt_pt(h)} ] /Resources << /Font << /BDF1 ${sfid} 0 R >> /ExtGState << /BDGS1 ${sgs} 0 R >> >> /Contents [ ")
+            b.out.push_u64(cid.to_u64())
+            b.out.push_str(" 0 R ")
+            b.out.push_u64(scid.to_u64())
+            b.out.push_str(" 0 R ] >>")
+        } else {
+            write_head(mut b, new_id)
+            b.out.push_str("<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${fmt_pt(w)} ${fmt_pt(h)} ] /Resources << >> /Contents ")
+            b.out.push_u64(cid.to_u64())
+            b.out.push_str(" 0 R >>")
+        }
         end_obj(mut b)
         b.kids.push(new_id)
         return
     }
     if plan.src == -2i64 {
-        emit_image_page(mut b, imgs, plan, new_id)?
+        emit_image_page(mut b, imgs, plan, new_id, stamp, page_no, total_pages)?
         return
     }
     let slot = find_pdoc(pdocs.view_of(), plan.doc)
@@ -768,10 +1002,41 @@ fn emit_page(
         let sid = add_text_stream(mut b, "Q\n")
         cids.push(sid)
     }
+    // Text stamps draw in display space; the stream runs in source base coordinates
+    // after the page's own /Rotate is applied by the viewer. Map display -> target
+    // base -> source base, then undo the page transform first.
+    let sideways = g.rot == 90i64 || g.rot == 270i64
+    let disp_w = if sideways { g.t_h } else { g.t_w }
+    let disp_h = if sideways { g.t_w } else { g.t_h }
+    let stamp_c = build_stamp_content(plan, disp_w, disp_h, stamp, page_no, total_pages)
+    let sfid = 0u32
+    let sgs = 0u32
+    if stamp_c.len() > 0 {
+        let sb = std.bytes.Bytes.with_capacity(stamp_c.len() + 120)
+        sb.push_str("q\n")
+        if g.has_transform {
+            sb.push_str("${fmt_pt(1.0f64 / g.sx)} 0 0 ${fmt_pt(1.0f64 / g.sy)} ${fmt_pt(0.0f64 - g.tx / g.sx)} ${fmt_pt(0.0f64 - g.ty / g.sy)} cm\n")
+        }
+        if g.rot == 90i64 {
+            sb.push_str("0 1 -1 0 ${fmt_pt(g.t_w)} 0 cm\n")
+        } else if g.rot == 180i64 {
+            sb.push_str("-1 0 0 -1 ${fmt_pt(g.t_w)} ${fmt_pt(g.t_h)} cm\n")
+        } else if g.rot == 270i64 {
+            sb.push_str("0 -1 1 0 0 ${fmt_pt(g.t_h)} cm\n")
+        }
+        sb.push_str(stamp_c)
+        sb.push_str("Q\n")
+        let scid = add_text_stream(mut b, sb.to_str() ?? stamp_c)
+        cids.push(scid)
+        let (fid, gid) = emit_stamp_res_objs(mut b, stamp.wm_alpha)
+        sfid = fid
+        sgs = gid
+    }
 
     let ents = copy_dict_entries(pdocs[s64].doc, pid)
     write_head(mut b, new_id)
     b.out.push_str("<< ")
+    let res_id: Option<pdf.ObjId> = .None
     for i in 0..ents.len() {
         let (key, val) = ents[i]
         let kname = raw_key(data, pdocs[s64].doc, key)
@@ -781,16 +1046,33 @@ fn emit_page(
             continue
         }
         if plan.drop_annots && bytes_is(kname.view_of(), "Annots") { continue }
+        if stamp_c.len() > 0 && bytes_is(kname.view_of(), "Resources") {
+            let rv = pdf.resolve_obj(data, mut pdocs[s64].doc, val) catch { e => fail fail_pdf(e) }
+            res_id = .Some(rv)
+            continue
+        }
         emit_name_bytes(mut b.out, kname.view_of())
         b.out.push_byte(' ')
         emit_value(mut b, docs, pdocs.view_of(), su, val, mut map, mut queue, 1u64)?
         b.out.push_byte(' ')
     }
-    if !p.has_resources {
-        if p.inh_resources is .Some(rid) {
-            b.out.push_str("/Resources ")
-            emit_value(mut b, docs, pdocs.view_of(), su, rid, mut map, mut queue, 1u64)?
-            b.out.push_byte(' ')
+    if stamp_c.len() > 0 {
+        if res_id is .None {
+            if p.inh_resources is .Some(rid) {
+                let rv = pdf.resolve_obj(data, mut pdocs[s64].doc, rid) catch { e => fail fail_pdf(e) }
+                res_id = .Some(rv)
+            }
+        }
+        b.out.push_str("/Resources ")
+        emit_resources_stamp(mut b, docs, mut pdocs, su, res_id, sfid, sgs, mut map, mut queue)?
+        b.out.push_byte(' ')
+    } else {
+        if !p.has_resources {
+            if p.inh_resources is .Some(rid) {
+                b.out.push_str("/Resources ")
+                emit_value(mut b, docs, pdocs.view_of(), su, rid, mut map, mut queue, 1u64)?
+                b.out.push_byte(' ')
+            }
         }
     }
     b.out.push_str("/Type /Page /Parent 2 0 R")
@@ -892,6 +1174,7 @@ pub fn rebuild_multi(
     imgs: [ImgEntry],
     plans: [Plan],
     compress: u32,
+    stamp: StampSpec,
 ) -> Vec<u8> fails { Failure } {
     let pdocs: Vec<PDoc> = []
     for pi in 0..plans.len() {
@@ -918,7 +1201,7 @@ pub fn rebuild_multi(
     }
     for pi in 0..plans.len() {
         let plan = plans[pi]
-        emit_page(mut b, docs, mut pdocs, imgs, plan, mut map, mut queue)?
+        emit_page(mut b, docs, mut pdocs, imgs, plan, mut map, mut queue, stamp, pi + 1u64, plans.len())?
     }
     drain_queue(mut b, docs, mut pdocs, mut map, mut queue)?
     let out = finish(mut b)

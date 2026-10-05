@@ -91,4 +91,23 @@ test "plan parser defaults to a single output file" {
     assert pp.files.len() == 1u64
     assert pp.files[0].name == "bloodydocs.pdf"
     assert pp.plans.len() == 1u64
+    assert !pp.stamp.wm_on
+    assert !pp.stamp.num_on
+}
+
+test "plan parser reads watermark and page number stamps" {
+    let txt = "wm=on,DRAFT,72,FF0000,0.2,30\nnum=on,{n} of 9,14,112233,0.9,4\nfile=a.pdf\np=1,1\n"
+    let b = vec_u8_from_str(txt)
+    let pp = parse_plan(b.view_of()) catch { _ => { assert false; return } }
+    assert pp.stamp.wm_on
+    assert pp.stamp.wm_text == "DRAFT"
+    assert pp.stamp.wm_size == 72.0
+    assert pp.stamp.wm_color == 0xFF0000u32
+    assert pp.stamp.wm_alpha == 0.2
+    assert pp.stamp.wm_angle == 30.0
+    assert pp.stamp.num_on
+    assert pp.stamp.num_text == "{n} of 9"
+    assert pp.stamp.num_size == 14.0
+    assert pp.stamp.num_color == 0x112233u32
+    assert pp.stamp.num_pos == 4i64
 }
