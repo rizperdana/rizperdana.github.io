@@ -1,7 +1,7 @@
 (() => {
   const URL_ = 'https://rizperdana.github.io/cv.html';
   const TITLE = 'Rizki Perdana — CV';
-  const BIO = 'Rizki Perdana — Software Engineer · Forward Deployed · DevOps · Full Stack (Blood / WebAssembly).';
+  const BIO = 'Rizki Perdana — Senior Software Engineer · Forward Deployed · DevOps · Full Stack.';
 
   const pop = document.getElementById('share-popover');
   const btn = document.getElementById('share-btn');
