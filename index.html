@@ -3,31 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rizki Perdana, Software Engineer</title>
-  <meta name="description" content="Rizki Perdana is a senior software engineer in Yogyakarta, building B2B SaaS backends, APIs, and product software at SourceSage.">
+  <title>Rizki Perdana — Software Engineer · Systems &amp; Full Stack</title>
+  <meta name="description" content="Rizki Perdana, Senior Software Engineer, Forward Deployed Engineer, DevOps and Full Stack. Building resilient B2B systems, APIs, and full-stack software.">
   <meta name="theme-color" content="#0A0A0B">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Rizki Perdana, Software Engineer">
-  <meta property="og:description" content="Senior software engineer in Yogyakarta, building B2B SaaS backends, APIs, and product software at SourceSage.">
+  <meta property="og:title" content="Rizki Perdana — Software Engineer">
+  <meta property="og:description" content="Building resilient systems, developer tools, and full-stack software.">
   <meta property="og:url" content="https://rizperdana.github.io/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script>try{var t=localStorage.getItem('rp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{document.documentElement.classList.add('js');var t=localStorage.getItem('rp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
   <link rel="stylesheet" href="assets/css/landing.css">
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
   <a class="skipl" href="#main">Skip to content</a>
+  <div class="scrollp" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="wrap tinner">
-      <a class="brand" href="./" aria-label="Rizki Perdana, home">Rizki Perdana</a>
+      <div class="tleft">
+        <a class="brand" href="./" aria-label="Rizki Perdana — home">Rizki Perdana</a>
+      </div>
       <nav class="tright" aria-label="Primary">
-        <a class="navlink" href="./cv.html">CV</a>
-        <a class="navlink" href="./blog/index.html">Blog</a>
+        <a class="bghost blsm" href="#work">Work</a>
+        <a class="bghost blsm" href="./cv.html">CV</a>
+        <a class="bghost blsm" href="./blog/index.html">Blog</a>
+        <button class="bicon" type="button" data-cmdk-open aria-label="Open quick jump (Command K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
         <button class="bicon" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle light or dark theme">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -36,120 +45,312 @@
     </div>
   </header>
 
-  <main id="main" class="wrap page">
-    <section class="intro" aria-labelledby="intro-h">
-      <h1 id="intro-h">Hi, I’m Rizki.</h1>
-      <p class="lead">I’m a senior software engineer in Yogyakarta, building B2B SaaS backends.</p>
-      <p class="bio">Over the past eight years I’ve worked across B2B SaaS, marketplaces, and client products, mostly in Python: API design, databases, CI/CD, and the occasional AI or LLM integration. I like owning a problem end to end, understanding how it behaves in production, and shipping software that stays simple, reliable, and maintainable.</p>
-      <p class="actions">
-        <a class="act-main" href="./cv.html">View CV</a>
-        <a href="mailto:perdana.rizki16@gmail.com">Email</a>
-        <a href="https://github.com/rizperdana" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/rizkiperdana" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="htitle">
+      <div class="havatar reveal" aria-hidden="true">
+        <span>RP</span>
+      </div>
+      <div class="hmain">
+        <h1 id="htitle" class="htitle reveal" style="--reveal-delay:60ms">Rizki Perdana</h1>
+        <p class="hrole reveal" style="--reveal-delay:110ms">
+          Senior Software Engineer at <a href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">SourceSage</a>
+          <span class="sep">·</span> Greater Yogyakarta, Indonesia
+        </p>
+        <ul class="hsocial reveal" style="--reveal-delay:160ms" aria-label="Social links">
+          <li><a href="https://github.com/rizperdana" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/rizkiperdana" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="mailto:perdana.rizki16@gmail.com">Email</a></li>
+          <li><a href="./cv.html">CV</a></li>
+          <li><a href="./blog/index.html">Blog</a></li>
+        </ul>
+        <p class="hlead reveal" style="--reveal-delay:200ms">
+          Hi there! I'm Rizki, a full-stack software engineer with 8 years of experience building B2B SaaS, marketplaces, and backend systems. What I enjoy most is taking a complex operational problem, digging into it until the moving parts feel simple, then shipping it as software that is minimal, reliable, and easy to operate. That thread runs through my SourceSage work and my personal projects: a procurement intelligence engine, a local-first exam prep app, an offline PDF studio, and a social-style knowledge feed.
+        </p>
+        <ul class="hstats reveal" style="--reveal-delay:240ms">
+          <li><strong>8+</strong> years shipping B2B SaaS, marketplaces, and backend systems</li>
+          <li><strong>40%</strong> platform reliability improvement and <strong>60%</strong> latency reduction at SourceSage</li>
+          <li><strong>6</strong> featured builds across professional platform work and personal tooling</li>
+        </ul>
+        <div class="hact reveal" style="--reveal-delay:280ms">
+          <a class="bprim" href="./cv.html">Read CV <span aria-hidden="true">↗</span></a>
+          <a class="bghost" href="#work">Explore Work <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="work wrap" aria-labelledby="work-title">
+      <div class="sechead reveal">
+        <h2 id="work-title" class="kicker">SourceSage // Professional Work</h2>
+        <span class="secnote">SME B2B · Order Processing · PIN Engine</span>
+      </div>
+      <p class="secintro reveal">
+        Ground-up product engineering at SourceSage: a procurement platform for SME B2B buyers and suppliers, the order processing core behind it, and PIN, a policy-aware procurement intelligence engine.
       </p>
+
+      <article class="pcard pcard--lead reveal">
+        <a class="pmedia" href="https://pin.sourcesage.co/" target="_blank" rel="noopener noreferrer" aria-label="Open PIN">
+          <img src="assets/img/projects/pin.webp" alt="PIN procurement intelligence gateway landing page" width="1280" height="800" loading="lazy" decoding="async">
+        </a>
+        <div class="pbody">
+          <div class="plabel"><span>SourceSage</span><span class="sep">·</span><span>Built from ground up</span></div>
+          <h3 class="ptitle">PIN <span class="paccent">Procurement Intelligence Network Engine</span></h3>
+          <p class="pdesc">Policy-aware procurement intelligence for tenant teams. Intents are normalized, checked against a pinned tenant policy, routed only through approved connectors, and returned as an auditable sourcing plan with a signed token. Fail-closed by default.</p>
+          <ul class="ptags">
+            <li class="tag tag--accent">FastAPI</li>
+            <li class="tag">REST API</li>
+            <li class="tag">Policy Engine</li>
+            <li class="tag">Multi-tenant</li>
+            <li class="tag">AWS</li>
+          </ul>
+          <div class="plinks">
+            <a class="bprim" href="https://pin.sourcesage.co/" target="_blank" rel="noopener noreferrer">Live Site <span aria-hidden="true">↗</span></a>
+            <a class="bghost" href="https://pin.sourcesage.co/tenant-docs" target="_blank" rel="noopener noreferrer">Docs <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <div class="pgrid">
+        <article class="pcard reveal" style="--reveal-delay:60ms">
+          <a class="pmedia" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer" aria-label="Open SourceSage SME B2B">
+            <img src="assets/img/projects/sourcesage.webp" alt="SourceSage procurement platform landing page" width="1280" height="800" loading="lazy" decoding="async">
+          </a>
+          <div class="pbody">
+            <div class="plabel"><span>SourceSage</span><span class="sep">·</span><span>Platform</span></div>
+            <h3 class="ptitle">SME B2B</h3>
+            <p class="pdesc">Online procurement marketplace where SME client companies source from vetted suppliers, with catalogs, RFQs, approvals, and multi-tenant workspaces.</p>
+            <ul class="ptags">
+              <li class="tag">REST API</li>
+              <li class="tag">React</li>
+              <li class="tag">PostgreSQL</li>
+              <li class="tag">AWS</li>
+            </ul>
+            <div class="plinks">
+              <a class="bghost" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">Live Site <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard reveal" style="--reveal-delay:120ms">
+          <div class="pmedia pmedia--diagram" aria-hidden="true">
+            <div class="pdia">
+              <span>Request</span><i>→</i><span>Order Core</span><i>→</i><span>Payment</span>
+              <span>Invoice</span><i>→</i><span>Fulfilment</span><i>→</i><span>Ledger</span>
+            </div>
+          </div>
+          <div class="pbody">
+            <div class="plabel"><span>SourceSage</span><span class="sep">·</span><span>Core System</span></div>
+            <h3 class="ptitle">System Aggregator Order Processing</h3>
+            <p class="pdesc">Core order processing aggregating suppliers, catalogs, and payment gateways into one transactional pipeline: checkout, state machine, invoicing, and reconciliation.</p>
+            <ul class="ptags">
+              <li class="tag">REST API</li>
+              <li class="tag">Event-Driven</li>
+              <li class="tag">Payment Gateways</li>
+              <li class="tag">AWS</li>
+            </ul>
+            <div class="plinks">
+              <a class="bghost" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">Platform <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <section class="sec" aria-labelledby="work-h">
-      <div class="sechead">
-        <h2 id="work-h">Selected work</h2>
-        <a class="more" href="./projects.html">All projects</a>
+    <section class="work wrap" aria-labelledby="dev-title">
+      <div class="sechead reveal">
+        <h2 id="dev-title" class="kicker">Personal Development // Selected Builds</h2>
+        <a class="seclink" href="https://github.com/rizperdana" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
-      <ul class="worklist">
-        <li>
-          <a class="work" href="https://rizperdana.github.io/COLLAGE/" target="_blank" rel="noopener noreferrer">
-            <span class="wt">Collage</span>
-            <span class="wd">Local-first Indonesian entrance-exam prep PWA with 207-question CBT tryouts, EduReels, and a WebAssembly scoring engine.</span>
-            <span class="wtech">WebAssembly, PWA</span>
+      <p class="secintro reveal">Side projects where I learn by building things end to end, from WebAssembly cores to offline-first interfaces.</p>
+
+      <div class="pgrid pgrid--3">
+        <article class="pcard reveal">
+          <a class="pmedia" href="https://rizperdana.github.io/COLLAGE/" target="_blank" rel="noopener noreferrer" aria-label="Open COLLAGE">
+            <img src="assets/img/projects/collage.webp" alt="COLLAGE exam preparation app landing page" width="1280" height="800" loading="lazy" decoding="async">
           </a>
-        </li>
-        <li>
-          <a class="work" href="https://rizperdana.github.io/bloodydocs/" target="_blank" rel="noopener noreferrer">
-            <span class="wt">BloodyDocs</span>
-            <span class="wd">Zero-upload local PDF studio with 22 tools: merge, split, redact, sign, compare, and convert to Markdown.</span>
-            <span class="wtech">WebAssembly, PDF</span>
+          <div class="pbody">
+            <div class="plabel"><span>Personal</span><span class="sep">·</span><span>PWA</span></div>
+            <h3 class="ptitle">COLLAGE</h3>
+            <p class="pdesc">Local-first Indonesian entrance-exam prep PWA with 207-question CBT tryouts, EduReels, and a WebAssembly scoring engine. Works offline.</p>
+            <ul class="ptags">
+              <li class="tag">WebAssembly</li>
+              <li class="tag">PWA</li>
+              <li class="tag">JavaScript</li>
+            </ul>
+            <div class="plinks">
+              <a class="bghost" href="https://rizperdana.github.io/COLLAGE/" target="_blank" rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a>
+              <a class="bghost" href="https://github.com/rizperdana/COLLAGE" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard reveal" style="--reveal-delay:60ms">
+          <a class="pmedia" href="https://rizperdana.github.io/bloodydocs/" target="_blank" rel="noopener noreferrer" aria-label="Open BloodyDocs">
+            <img src="assets/img/projects/bloodydocs.webp" alt="BloodyDocs PDF studio landing page" width="1280" height="800" loading="lazy" decoding="async">
           </a>
-        </li>
-        <li>
-          <a class="work" href="https://github.com/rizperdana/semgrepll" target="_blank" rel="noopener noreferrer">
-            <span class="wt">Semgrepll</span>
-            <span class="wd">Offline semantic code search using embeddings, with support for llama.cpp, ONNX, and Ollama backends.</span>
-            <span class="wtech">Python, LanceDB, SQLite, Ollama, ONNX Runtime, llama.cpp</span>
+          <div class="pbody">
+            <div class="plabel"><span>Personal</span><span class="sep">·</span><span>Tooling</span></div>
+            <h3 class="ptitle">BloodyDocs</h3>
+            <p class="pdesc">22-tool, zero-upload PDF studio: merge, split, redact, sign, compare, and convert to LLM-ready Markdown, backed by a WebAssembly core.</p>
+            <ul class="ptags">
+              <li class="tag">WebAssembly</li>
+              <li class="tag">PDF</li>
+              <li class="tag">Blood</li>
+            </ul>
+            <div class="plinks">
+              <a class="bghost" href="https://rizperdana.github.io/bloodydocs/" target="_blank" rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a>
+              <a class="bghost" href="https://github.com/rizperdana/bloodydocs" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard reveal" style="--reveal-delay:120ms">
+          <a class="pmedia" href="https://wik-wok.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Wikwok">
+            <img src="assets/img/projects/wikwok.webp" alt="Wikwok discovery feed landing page" width="1280" height="800" loading="lazy" decoding="async">
           </a>
-        </li>
-        <li>
-          <a class="work" href="https://pindahkerja.vercel.app/" target="_blank" rel="noopener noreferrer">
-            <span class="wt">RealityCheck</span>
-            <span class="wd">Job consultation and career transition platform helping professionals find their next opportunity.</span>
-            <span class="wtech">Next.js, React, TypeScript, Vercel</span>
-          </a>
-        </li>
-        <li>
-          <a class="work" href="https://wik-wok.vercel.app/" target="_blank" rel="noopener noreferrer">
-            <span class="wt">Wikwok</span>
-            <span class="wd">A high-engagement, vertical-scroll discovery engine that transforms Wikipedia content into a localized, social-media-style learning experience.</span>
-            <span class="wtech">Next.js 15, React Compiler, TypeScript, Supabase, TanStack Query, Framer Motion, Vercel Edge</span>
-          </a>
-        </li>
-        <li>
-          <a class="work" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">
-            <span class="wt">99 SME Marketplace</span>
-            <span class="wd">Online procurement B2B provider for client companies.</span>
-            <span class="wtech">REST API, React, RDBMS Database, AWS</span>
-          </a>
-        </li>
-        <li>
-          <a class="work" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">
-            <span class="wt">Core Marketplace Order Processing</span>
-            <span class="wd">Core processing order integrated with many financial payment gateways.</span>
-            <span class="wtech">REST API, React, RDBMS Database, AWS</span>
-          </a>
-        </li>
-      </ul>
+          <div class="pbody">
+            <div class="plabel"><span>Personal</span><span class="sep">·</span><span>Web App</span></div>
+            <h3 class="ptitle">Wikwok</h3>
+            <p class="pdesc">Vertical-scroll discovery engine that turns Wikipedia content into a localized, social-media-style learning feed.</p>
+            <ul class="ptags">
+              <li class="tag">Next.js 15</li>
+              <li class="tag">TypeScript</li>
+              <li class="tag">Supabase</li>
+              <li class="tag">Framer Motion</li>
+            </ul>
+            <div class="plinks">
+              <a class="bghost" href="https://wik-wok.vercel.app/" target="_blank" rel="noopener noreferrer">Live <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <section class="sec" aria-labelledby="exp-h">
-      <div class="sechead">
-        <h2 id="exp-h">Experience</h2>
+    <section class="focus wrap" aria-labelledby="focus-title">
+      <div class="sechead reveal">
+        <h2 id="focus-title" class="kicker">Focus Matrix</h2>
       </div>
-      <ul class="explist">
-        <li class="exp">
-          <span class="exp-main"><span class="org">SourceSage</span><span class="role">Senior Software Engineer</span></span>
-          <span class="exp-meta"><span>Singapore</span><span>March 2022 - Present (4 years)</span></span>
-        </li>
-        <li class="exp">
-          <span class="exp-main"><span class="org">Binar Academy</span><span class="role">Software Engineer</span></span>
-          <span class="exp-meta"><span>Jakarta, Indonesia</span><span>February 2020 - February 2022 (2 years)</span></span>
-        </li>
-        <li class="exp">
-          <span class="exp-main"><span class="org">PT Gamatechno Indonesia</span><span class="role">Software Engineer</span></span>
-          <span class="exp-meta"><span>Yogyakarta, Indonesia</span><span>February 2018 - February 2020 (2 years)</span></span>
-        </li>
-      </ul>
+      <div class="fgrid">
+        <div class="fcol reveal">
+          <span class="fnum">01</span>
+          <h3>Software Engineering</h3>
+          <p>Core systems, API design, and tooling craft with a WebAssembly focus.</p>
+        </div>
+        <div class="fcol reveal" style="--reveal-delay:60ms">
+          <span class="fnum">02</span>
+          <h3>Forward Deployed</h3>
+          <p>Embedding with users and teams, turning real operational problems into production software fast.</p>
+        </div>
+        <div class="fcol reveal" style="--reveal-delay:120ms">
+          <span class="fnum">03</span>
+          <h3>DevOps &amp; Infra</h3>
+          <p>CI/CD, containers, observability, and deterministic deployments that reduce failures and delivery time.</p>
+        </div>
+        <div class="fcol reveal" style="--reveal-delay:180ms">
+          <span class="fnum">04</span>
+          <h3>Full Stack</h3>
+          <p>End-to-end architecture from low-level backends and databases to crisp, responsive web interfaces.</p>
+        </div>
+      </div>
     </section>
 
-    <section class="sec" aria-labelledby="writing-h">
-      <div class="sechead">
-        <h2 id="writing-h">Writing</h2>
-        <a class="more" href="./blog/index.html">All posts</a>
+    <section class="expsec wrap" aria-labelledby="exp-title">
+      <div class="sechead reveal">
+        <h2 id="exp-title" class="kicker">Experience</h2>
+        <a class="seclink" href="./cv.html">Full CV</a>
       </div>
-      <ul class="postlist">
-        <li class="post"><time class="pdate" datetime="2026-08-18">Aug 18, 2026</time><a href="blog/post.html?slug=trueforge-agent-harness">TrueForge: The Open-Source Agent Harness for LLM Apps</a></li>
-        <li class="post"><time class="pdate" datetime="2026-08-18">Aug 18, 2026</time><a href="blog/post.html?slug=groq-350m-neocloud-pivot">Groq Raises $350M to Build AI Inference Cloud</a></li>
-        <li class="post"><time class="pdate" datetime="2026-08-18">Aug 18, 2026</time><a href="blog/post.html?slug=ai-agent-frameworks-workspaces">7 Best AI Agent Frameworks and Workspaces in 2026</a></li>
+      <div class="xlist">
+        <article class="xrow reveal">
+          <span class="xnum">01</span>
+          <div class="xbody">
+            <h3 class="xorg">SourceSage</h3>
+            <p class="xrole">Senior Software Engineer</p>
+          </div>
+          <div class="xmeta">
+            <span>Singapore</span>
+            <span>March 2022 - Present (4 years)</span>
+          </div>
+        </article>
+        <article class="xrow reveal" style="--reveal-delay:60ms">
+          <span class="xnum">02</span>
+          <div class="xbody">
+            <h3 class="xorg">Binar Academy</h3>
+            <p class="xrole">Software Engineer</p>
+          </div>
+          <div class="xmeta">
+            <span>Jakarta, Indonesia</span>
+            <span>February 2020 - February 2022 (2 years)</span>
+          </div>
+        </article>
+        <article class="xrow reveal" style="--reveal-delay:120ms">
+          <span class="xnum">03</span>
+          <div class="xbody">
+            <h3 class="xorg">PT Gamatechno Indonesia</h3>
+            <p class="xrole">Software Engineer</p>
+          </div>
+          <div class="xmeta">
+            <span>Yogyakarta, Indonesia</span>
+            <span>February 2018 - February 2020 (2 years)</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="write wrap" aria-labelledby="write-title">
+      <div class="sechead reveal">
+        <h2 id="write-title" class="kicker">Latest Writing</h2>
+        <a class="seclink" href="./blog/index.html">All posts</a>
+      </div>
+      <ul class="wlist">
+        <li class="wrow reveal">
+          <a href="./blog/post.html?slug=trueforge-agent-harness">
+            <span class="wdate">Aug 18, 2026</span>
+            <span class="wtitle">TrueForge: The Open-Source Agent Harness for LLM Apps</span>
+            <span class="wexcerpt">An open-source agent harness that runs the LLM agent loop — model calls, MCP tools, skills, sandboxing, and approvals — from local mode to production.</span>
+          </a>
+        </li>
+        <li class="wrow reveal" style="--reveal-delay:50ms">
+          <a href="./blog/post.html?slug=anti-slop-typescript-linter">
+            <span class="wdate">Aug 17, 2026</span>
+            <span class="wtitle">Anti-Slop: TypeScript Linter Rules for Rejecting Low-Quality Code</span>
+            <span class="wexcerpt">Opinionated Oxlint rules that reject low-evidence TypeScript and JavaScript patterns, including the AI-generated slop LLMs commonly produce.</span>
+          </a>
+        </li>
+        <li class="wrow reveal" style="--reveal-delay:100ms">
+          <a href="./blog/post.html?slug=code-generation-llms-benchmark">
+            <span class="wdate">Mar 23, 2026</span>
+            <span class="wtitle">Code Generation LLMs: Benchmark Analysis</span>
+            <span class="wexcerpt">A comprehensive guide to code generation LLM benchmarks: fundamentals, best practices, and practical implementations.</span>
+          </a>
+        </li>
       </ul>
     </section>
   </main>
 
-  <footer class="sitefoot">
-    <div class="wrap fwrap">
-      <p class="fsig">Rizki Perdana, Yogyakarta</p>
-      <nav class="fnav" aria-label="Elsewhere">
-        <a href="https://github.com/rizperdana" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/rizkiperdana" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="mailto:perdana.rizki16@gmail.com">perdana.rizki16@gmail.com</a>
-      </nav>
+  <footer class="sftr">
+    <div class="wrap finner">
+      <div class="flinks">
+        <a href="https://github.com/rizperdana" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/rizkiperdana" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="mailto:perdana.rizki16@gmail.com">Email</a>
+        <button type="button" data-copy="perdana.rizki16@gmail.com" data-copy-msg="Email copied">Copy Email</button>
+        <a href="./cv.html">CV</a>
+        <a href="./blog/index.html">Blog</a>
+      </div>
+      <p class="fmeta">© 2026 Rizki Perdana</p>
     </div>
   </footer>
+
+  <dialog id="cmdk" class="cmdk" aria-label="Quick jump">
+    <div class="kform">
+      <div class="kfield">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cmdk-input" type="search" placeholder="Jump to…" autocomplete="off" spellcheck="false" aria-label="Jump to destination">
+        <kbd>ESC</kbd>
+      </div>
+      <ul id="klist" class="klist" role="listbox"></ul>
+      <div class="kfoot"><span>↑↓ navigate</span><span>↵ open</span><span>⌘K / / toggle</span></div>
+    </div>
+  </dialog>
 
   <script src="assets/js/core.js" defer></script>
 </body>
