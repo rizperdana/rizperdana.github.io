@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +12,8 @@
   <!-- Custom Styles -->
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>(function(){var R=document.documentElement;try{var t=localStorage.getItem('rp-theme');if(t==='light'||t==='dark')R.dataset.theme=t}catch(e){}})();</script>
+  <script src="../assets/js/core.js" defer></script>
   
   <!-- Marked.js for Markdown parsing -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -22,18 +24,18 @@
         extend: {
           colors: {
             flexoki: {
-              bg: '#1C1B1A',
-              'bg-2': '#282726',
-              'bg-3': '#403E3C',
-              'bg-4': '#575653',
-              text: '#CECDC3',
-              muted: '#B7B5AC',
-              subtle: '#6F6E69',
-              primary: '#4385BE',
+              bg: 'var(--flexoki-bg)',
+              'bg-2': 'var(--flexoki-bg-2)',
+              'bg-3': 'var(--flexoki-bg-3)',
+              'bg-4': 'var(--flexoki-bg-4)',
+              text: 'var(--flexoki-text)',
+              muted: 'var(--flexoki-muted)',
+              subtle: 'var(--flexoki-subtle)',
+              primary: 'var(--flexoki-blue)',
               'primary-dark': '#205EA6',
-              secondary: '#8B7EC8',
-              'secondary-dark': '#5E409D',
-              accent: '#D14D41',
+              secondary: 'var(--flexoki-purple)',
+              'secondary-dark': 'var(--flexoki-purple-dark)',
+              accent: 'var(--flexoki-red)',
               'accent-dark': '#AF3029',
               info: '#3AA99F',
               'info-dark': '#24837B',
@@ -51,7 +53,7 @@
 <body class="bg-flexoki-bg min-h-screen text-flexoki-text">
   
   <!-- Glass Navigation -->
-  <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-flexoki-bg/85 border-b border-white/5">
+  <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl nav-glass border-b border-white/5">
     <div class="container mx-auto px-4 py-3">
       <div class="flex items-center justify-between">
         <a href="../index.html" class="text-xl font-bold text-flexoki-text hover:text-flexoki-primary transition-colors">
@@ -61,6 +63,7 @@
           <a href="../index.html" class="text-flexoki-text/70 font-medium hover:text-flexoki-primary transition-colors">Home</a>
           <a href="../cv.html" class="text-flexoki-text/70 font-medium hover:text-flexoki-primary transition-colors">CV</a>
           <a href="index.html" class="text-flexoki-text/70 font-medium hover:text-flexoki-primary transition-colors">Blog</a>
+          <button type="button" data-theme-toggle aria-label="Toggle light or dark theme" class="text-flexoki-muted hover:text-flexoki-primary transition-colors" style="min-height:44px;font-size:.8rem">Theme</button>
         </div>
       </div>
     </div>
@@ -82,7 +85,7 @@
     </a>
 
     <!-- Loading State -->
-    <div id="loading" class="bg-flexoki-bg-2/50 rounded-3xl p-12 text-center border border-white/5">
+    <div id="loading" class="card-glass rounded-3xl p-12 text-center border border-white/5">
       <div class="animate-pulse">
         <div class="h-8 bg-flexoki-bg-3 rounded w-3/4 mx-auto mb-4"></div>
         <div class="h-4 bg-flexoki-bg-3 rounded w-1/2 mx-auto mb-8"></div>
@@ -95,7 +98,7 @@
     </div>
 
     <!-- Error State -->
-    <div id="error" class="hidden bg-flexoki-bg-2/50 rounded-3xl p-12 text-center border border-white/5">
+    <div id="error" class="hidden card-glass rounded-3xl p-12 text-center border border-white/5">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-flexoki-accent mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
@@ -133,7 +136,7 @@
 
       <!-- Share Section -->
       <footer class="mt-12 pt-8 border-t border-white/5">
-        <div class="bg-flexoki-bg-2/50 rounded-2xl p-6 border border-white/5">
+        <div class="card-glass rounded-2xl p-6 border border-white/5">
           <p class="text-flexoki-muted mb-4">Thanks for reading!</p>
           <div class="flex flex-wrap gap-3">
             <a href="index.html" class="btn bg-white/5 border-white/10 text-flexoki-text hover:bg-white/10 hover:border-white/20 text-sm gap-2">

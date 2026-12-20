@@ -1,6 +1,6 @@
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)],R=document.documentElement;
 const theme=(t,s)=>{R.dataset.theme=t;if(s)try{localStorage.setItem('rp-theme',t)}catch(_){}$$('[data-theme-toggle]').forEach(b=>b.setAttribute('aria-pressed',t==='light'))};
-theme(R.dataset.theme||'dark');
+theme(R.dataset.theme||'light');
 let toast,timer;
 function showToast(m){if(!toast){toast=document.createElement('div');toast.className='toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast)}toast.textContent=m;toast.dataset.open='true';clearTimeout(timer);timer=setTimeout(()=>toast.dataset.open='false',2200)}
 window.showToast=showToast;
@@ -19,5 +19,5 @@ i.addEventListener('input',()=>draw(i.value));
 i.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}else if(e.key==='Enter'){e.preventDefault();if(it[n])run(it[n])}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-cmdk-open]')){e.preventDefault();openDlg()}});
 document.addEventListener('keydown',e=>{const t=e.target,ty=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();d.open?d.close():openDlg()}else if(e.key==='/'&&!ty&&!d.open){e.preventDefault();openDlg()}})}
-const boot=()=>{theme(R.dataset.theme||'dark');initReveal();initCmdk()};
+const boot=()=>{theme(R.dataset.theme||'light');initReveal();initCmdk()};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot):boot();

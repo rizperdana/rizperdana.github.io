@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rizki Perdana — Software Engineer · Systems &amp; Full Stack</title>
   <meta name="description" content="Rizki Perdana, Senior Software Engineer, Forward Deployed Engineer, DevOps and Full Stack. Building resilient B2B systems, APIs, and full-stack software.">
-  <meta name="theme-color" content="#0A0A0B">
+  <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Rizki Perdana — Software Engineer">
   <meta property="og:description" content="Building resilient systems, developer tools, and full-stack software.">
@@ -47,8 +48,8 @@
 
   <main id="main">
     <section class="hero wrap" aria-labelledby="htitle">
-      <div class="havatar reveal" aria-hidden="true">
-        <span>RP</span>
+      <div class="havatar reveal">
+        <img src="assets/img/avatar.webp" alt="Rizki Perdana" width="112" height="112" decoding="async">
       </div>
       <div class="hmain">
         <h1 id="htitle" class="htitle reveal" style="--reveal-delay:60ms">Rizki Perdana</h1>
@@ -109,50 +110,18 @@
         </div>
       </article>
 
-      <div class="pgrid">
-        <article class="pcard reveal" style="--reveal-delay:60ms">
-          <a class="pmedia" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer" aria-label="Open SourceSage SME B2B">
-            <img src="assets/img/projects/sourcesage.webp" alt="SourceSage procurement platform landing page" width="1280" height="800" loading="lazy" decoding="async">
-          </a>
-          <div class="pbody">
-            <div class="plabel"><span>SourceSage</span><span class="sep">·</span><span>Platform</span></div>
-            <h3 class="ptitle">SME B2B</h3>
-            <p class="pdesc">Online procurement marketplace where SME client companies source from vetted suppliers, with catalogs, RFQs, approvals, and multi-tenant workspaces.</p>
-            <ul class="ptags">
-              <li class="tag">REST API</li>
-              <li class="tag">React</li>
-              <li class="tag">PostgreSQL</li>
-              <li class="tag">AWS</li>
-            </ul>
-            <div class="plinks">
-              <a class="bghost" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">Live Site <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard reveal" style="--reveal-delay:120ms">
-          <div class="pmedia pmedia--diagram" aria-hidden="true">
-            <div class="pdia">
-              <span>Request</span><i>→</i><span>Order Core</span><i>→</i><span>Payment</span>
-              <span>Invoice</span><i>→</i><span>Fulfilment</span><i>→</i><span>Ledger</span>
-            </div>
-          </div>
-          <div class="pbody">
-            <div class="plabel"><span>SourceSage</span><span class="sep">·</span><span>Core System</span></div>
-            <h3 class="ptitle">System Aggregator Order Processing</h3>
-            <p class="pdesc">Core order processing aggregating suppliers, catalogs, and payment gateways into one transactional pipeline: checkout, state machine, invoicing, and reconciliation.</p>
-            <ul class="ptags">
-              <li class="tag">REST API</li>
-              <li class="tag">Event-Driven</li>
-              <li class="tag">Payment Gateways</li>
-              <li class="tag">AWS</li>
-            </ul>
-            <div class="plinks">
-              <a class="bghost" href="https://www.sourcesage.co" target="_blank" rel="noopener noreferrer">Platform <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </article>
-      </div>
+      <ul class="phighlights reveal">
+        <li>
+          <h3 class="ph-title">SME B2B</h3>
+          <p class="ph-desc">Online procurement marketplace where SME client companies source from vetted suppliers, with catalogs, RFQs, approvals, and multi-tenant workspaces.</p>
+          <div class="ph-tags"><span class="tag">REST API</span><span class="tag">React</span><span class="tag">PostgreSQL</span><span class="tag">AWS</span></div>
+        </li>
+        <li>
+          <h3 class="ph-title">System Aggregator Order Processing</h3>
+          <p class="ph-desc">Core order processing aggregating suppliers, catalogs, and payment gateways into one transactional pipeline: checkout, state machine, invoicing, and reconciliation.</p>
+          <div class="ph-tags"><span class="tag">REST API</span><span class="tag">Event-Driven</span><span class="tag">Payment Gateways</span><span class="tag">AWS</span></div>
+        </li>
+      </ul>
     </section>
 
     <section class="work wrap" aria-labelledby="dev-title">
