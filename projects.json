@@ -1,8 +1,16 @@
 {
   "projects": [
     {
+      "title": "PIN — Procurement Intelligence Network Engine",
+      "description": "Policy-aware procurement intelligence for tenant teams. Intents are normalized, checked against a pinned tenant policy, routed only through approved connectors, and returned as an auditable sourcing plan with a signed token. Fail-closed by default.",
+      "technologies": ["FastAPI", "REST API", "Policy Engine", "Multi-tenant", "AWS"],
+      "url": "https://pin.sourcesage.co/",
+      "status": "Active",
+      "featured": true
+    },
+    {
       "title": "99 SME Marketplace",
-      "description": "Online procurement B2B provider for client companies",
+      "description": "Online procurement B2B marketplace for SME buyers and vetted suppliers.",
       "technologies": ["REST API", "React", "RDBMS Database", "AWS"],
       "url": "https://www.sourcesage.co",
       "status": "Active",
@@ -10,25 +18,25 @@
     },
     {
       "title": "Core Marketplace Order Processing",
-      "description": "Core processing Order integrated with many financial payment gateway",
+      "description": "Core order-processing pipeline integrated with many financial payment gateways across suppliers and catalogs.",
       "technologies": ["REST API", "React", "RDBMS Database", "AWS"],
       "url": "https://www.sourcesage.co",
       "status": "Active",
       "featured": false
     },
     {
-      "title": "Semgrepll",
-      "description": "Local semantic code search - 100% offline AI-powered grep using embeddings. Supports llama.cpp, ONNX, and Ollama backends.",
-      "technologies": ["Python", "LanceDB", "SQLite", "Ollama", "ONNX Runtime", "llama.cpp"],
-      "url": "https://github.com/rizperdana/semgrepll",
+      "title": "COLLAGE",
+      "description": "Local-first Indonesian entrance-exam prep PWA with 207-question CBT tryouts, EduReels, and a WebAssembly scoring engine. Works offline.",
+      "technologies": ["WebAssembly", "PWA", "JavaScript"],
+      "url": "https://rizperdana.github.io/COLLAGE/",
       "status": "Active",
       "featured": true
     },
     {
-      "title": "RealityCheck",
-      "description": "Job consultation and career transition platform helping professionals find their next opportunity",
-      "technologies": ["Next.js", "React", "TypeScript", "Vercel"],
-      "url": "https://pindahkerja.vercel.app/",
+      "title": "BloodyDocs",
+      "description": "22-tool, zero-upload PDF studio: merge, split, redact, sign, compare, and convert to LLM-ready Markdown, backed by a WebAssembly core.",
+      "technologies": ["WebAssembly", "PDF", "Blood"],
+      "url": "https://rizperdana.github.io/bloodydocs/",
       "status": "Active",
       "featured": true
     },
@@ -40,6 +48,5 @@
       "status": "Active",
       "featured": true
     }
-    
   ]
 }

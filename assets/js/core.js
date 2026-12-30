@@ -19,5 +19,6 @@ i.addEventListener('input',()=>draw(i.value));
 i.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}else if(e.key==='Enter'){e.preventDefault();if(it[n])run(it[n])}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-cmdk-open]')){e.preventDefault();openDlg()}});
 document.addEventListener('keydown',e=>{const t=e.target,ty=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();d.open?d.close():openDlg()}else if(e.key==='/'&&!ty&&!d.open){e.preventDefault();openDlg()}})}
+window.rpReveal=initReveal;
 const boot=()=>{theme(R.dataset.theme||'light');initReveal();initCmdk()};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot):boot();

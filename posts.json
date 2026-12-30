@@ -65,6 +65,21 @@
       ]
     },
     {
+      "slug": "building-reliable-llm-pipelines-with-structured-output",
+      "title": "Building Reliable LLM Pipelines with Structured Output and Validation",
+      "excerpt": "A practical guide to extracting reliable, typed structured output from LLMs using constrained decoding, schema validation, and retry strategies — moving from fragile prompt hacks to production-grade pipelines.",
+      "date": "2026-03-28",
+      "category": "AI & LLMs",
+      "tags": [
+        "llm",
+        "python",
+        "software-engineering",
+        "ai",
+        "structured-output",
+        "pydantic"
+      ]
+    },
+    {
       "slug": "code-generation-llms-benchmark",
       "title": "Code Generation LLMs: Benchmark Analysis",
       "excerpt": "A comprehensive guide to Code Generation LLMs: Benchmark Analysis. Learn the fundamentals, best practices, and practical implementations for modern software development.",

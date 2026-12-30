@@ -3,302 +3,177 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loading... | Rizki Perdana</title>
-  
-  <!-- Tailwind CSS + DaisyUI CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="../css/styles.css">
+  <title>Loading… — Rizki Perdana</title>
+  <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <script>(function(){var R=document.documentElement;try{var t=localStorage.getItem('rp-theme');if(t==='light'||t==='dark')R.dataset.theme=t}catch(e){}})();</script>
-  <script src="../assets/js/core.js" defer></script>
-  
-  <!-- Marked.js for Markdown parsing -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            flexoki: {
-              bg: 'var(--flexoki-bg)',
-              'bg-2': 'var(--flexoki-bg-2)',
-              'bg-3': 'var(--flexoki-bg-3)',
-              'bg-4': 'var(--flexoki-bg-4)',
-              text: 'var(--flexoki-text)',
-              muted: 'var(--flexoki-muted)',
-              subtle: 'var(--flexoki-subtle)',
-              primary: 'var(--flexoki-blue)',
-              'primary-dark': '#205EA6',
-              secondary: 'var(--flexoki-purple)',
-              'secondary-dark': 'var(--flexoki-purple-dark)',
-              accent: 'var(--flexoki-red)',
-              'accent-dark': '#AF3029',
-              info: '#3AA99F',
-              'info-dark': '#24837B',
-              success: '#879A39',
-              'success-dark': '#66800B',
-              warning: '#D0A215',
-              'warning-dark': '#AD8301',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <script>try{var t=localStorage.getItem('rp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/motion.css">
+  <link rel="stylesheet" href="../assets/css/page.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
 </head>
-<body class="bg-flexoki-bg min-h-screen text-flexoki-text">
-  
-  <!-- Glass Navigation -->
-  <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl nav-glass border-b border-white/5">
-    <div class="container mx-auto px-4 py-3">
-      <div class="flex items-center justify-between">
-        <a href="../index.html" class="text-xl font-bold text-flexoki-text hover:text-flexoki-primary transition-colors">
-          Rizki Perdana
-        </a>
-        <div class="flex items-center gap-6">
-          <a href="../index.html" class="text-flexoki-text/70 font-medium hover:text-flexoki-primary transition-colors">Home</a>
-          <a href="../cv.html" class="text-flexoki-text/70 font-medium hover:text-flexoki-primary transition-colors">CV</a>
-          <a href="index.html" class="text-flexoki-text/70 font-medium hover:text-flexoki-primary transition-colors">Blog</a>
-          <button type="button" data-theme-toggle aria-label="Toggle light or dark theme" class="text-flexoki-muted hover:text-flexoki-primary transition-colors" style="min-height:44px;font-size:.8rem">Theme</button>
-        </div>
+<body>
+  <a class="skipl" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap tinner">
+      <div class="tleft">
+        <a class="brand" href="../index.html" aria-label="Rizki Perdana — home">Rizki Perdana</a>
       </div>
+      <nav class="tright" aria-label="Primary">
+        <a class="bghost blsm" href="../index.html">Work</a>
+        <a class="bghost blsm" href="../cv.html">CV</a>
+        <a class="bghost blsm" href="./index.html" aria-current="page">Blog</a>
+        <button class="bicon" type="button" data-theme-toggle aria-pressed="false" aria-label="Toggle light or dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
     </div>
-  </nav>
+  </header>
 
-  <!-- Main Content -->
-  <main class="container mx-auto px-4 pt-28 pb-12 max-w-3xl">
-    
-    <!-- Decorative elements -->
-    <div class="fixed top-20 left-10 w-72 h-72 bg-flexoki-primary/5 rounded-full blur-3xl -z-10"></div>
-    <div class="fixed top-60 right-10 w-96 h-96 bg-flexoki-secondary/5 rounded-full blur-3xl -z-10"></div>
-    
-    <!-- Back Button -->
-    <a href="index.html" class="inline-flex items-center gap-2 text-flexoki-primary hover:text-flexoki-secondary transition-colors mb-8 group">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-      </svg>
-      Back to Blog
-    </a>
+  <main id="main" class="pg pg--narrow">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="./index.html">← Blog</a>
+      <span aria-hidden="true">/</span>
+      <span id="crumb-title">Article</span>
+    </nav>
 
-    <!-- Loading State -->
-    <div id="loading" class="card-glass rounded-3xl p-12 text-center border border-white/5">
-      <div class="animate-pulse">
-        <div class="h-8 bg-flexoki-bg-3 rounded w-3/4 mx-auto mb-4"></div>
-        <div class="h-4 bg-flexoki-bg-3 rounded w-1/2 mx-auto mb-8"></div>
-        <div class="space-y-3">
-          <div class="h-4 bg-flexoki-bg-3 rounded w-full"></div>
-          <div class="h-4 bg-flexoki-bg-3 rounded w-full"></div>
-          <div class="h-4 bg-flexoki-bg-3 rounded w-3/4"></div>
-        </div>
+    <div id="loading" class="art" aria-hidden="true">
+      <div class="skl">
+        <i style="width:22%"></i>
+        <i style="width:80%;height:2rem"></i>
+        <i style="width:56%"></i>
+        <i style="width:100%"></i>
+        <i style="width:94%"></i>
       </div>
     </div>
 
-    <!-- Error State -->
-    <div id="error" class="hidden card-glass rounded-3xl p-12 text-center border border-white/5">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-flexoki-accent mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-      </svg>
-      <h2 class="text-xl font-bold text-flexoki-text mb-2">Post Not Found</h2>
-      <p class="text-flexoki-muted mb-6">The blog post you're looking for doesn't exist.</p>
-      <a href="index.html" class="btn bg-flexoki-primary/20 border-flexoki-primary/30 text-flexoki-text hover:bg-flexoki-primary/30">Back to Blog</a>
+    <div id="error" hidden>
+      <div class="errorbox">
+        <h2>Post Not Found</h2>
+        <p>The blog post you're looking for doesn't exist.</p>
+        <a class="bprim" href="./index.html">Back to Blog</a>
+      </div>
     </div>
 
-    <!-- Post Content -->
-    <article id="post-content" class="hidden">
-      <!-- Header -->
-      <header class="mb-8">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="text-sm text-flexoki-subtle" id="post-date"></span>
-          <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs" id="post-category"></span>
+    <article id="post-content" class="art" hidden>
+      <header>
+        <div class="akick">
+          <span id="post-date"></span>
+          <span class="tag" id="post-category" hidden></span>
         </div>
-        
-        <h1 class="text-3xl md:text-4xl font-bold text-flexoki-text mb-4" id="post-title">
-          Loading...
-        </h1>
-        
-        <p class="text-lg text-flexoki-muted" id="post-excerpt"></p>
-        
-        <!-- Tags -->
-        <div class="flex flex-wrap gap-2 mt-4" id="post-tags"></div>
+        <h1 id="post-title">Loading…</h1>
+        <p class="alede" id="post-excerpt"></p>
+        <div class="artags" id="post-tags" hidden></div>
       </header>
-
-      <!-- Divider -->
-      <div class="h-px bg-gradient-to-r from-flexoki-primary via-flexoki-secondary to-flexoki-accent mb-8"></div>
-
-      <!-- Markdown Content -->
-      <div class="prose-flexoki" id="markdown-content">
-        <!-- Content loaded dynamically -->
-      </div>
-
-      <!-- Share Section -->
-      <footer class="mt-12 pt-8 border-t border-white/5">
-        <div class="card-glass rounded-2xl p-6 border border-white/5">
-          <p class="text-flexoki-muted mb-4">Thanks for reading!</p>
-          <div class="flex flex-wrap gap-3">
-            <a href="index.html" class="btn bg-white/5 border-white/10 text-flexoki-text hover:bg-white/10 hover:border-white/20 text-sm gap-2">
-              ← More Articles
-            </a>
-            <button onclick="sharePost()" class="btn bg-flexoki-secondary/20 border-flexoki-secondary/30 text-flexoki-text hover:bg-flexoki-secondary/30 hover:border-flexoki-secondary/50 text-sm gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-              Share
-            </button>
-          </div>
-        </div>
+      <hr>
+      <div class="md" id="markdown-content"></div>
+      <footer class="artfoot">
+        <a class="bghost" href="./index.html">← More Articles</a>
+        <button class="bghost" type="button" onclick="sharePost()">Share</button>
       </footer>
     </article>
-
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-white/5 py-8 mt-12">
-    <div class="container mx-auto px-4 text-center">
-      <p class="text-flexoki-subtle text-sm">
-        Built with 
-        <span class="text-flexoki-primary">DaisyUI</span> + 
-        <span class="text-flexoki-secondary">Tailwind</span>
-      </p>
-      <p class="text-flexoki-subtle text-xs mt-2">
-        © 2026 Rizki Perdana. All rights reserved.
-      </p>
+  <footer class="sftr">
+    <div class="wrap finner">
+      <div class="flinks">
+        <a href="https://github.com/rizperdana" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/rizkiperdana" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="mailto:perdana.rizki16@gmail.com">Email</a>
+        <a href="../cv.html">CV</a>
+        <a href="../index.html">Home</a>
+      </div>
+      <p class="fmeta">© 2026 Rizki Perdana</p>
     </div>
   </footer>
 
-  <!-- Scripts -->
+  <script src="../assets/js/core.js" defer></script>
   <script>
     let currentPost = null;
-    let postsData = null;
-
-    // Configure marked for safe rendering
-    marked.setOptions({
-      breaks: true,
-      gfm: true
-    });
+    const fmtDate = s => {
+      const d = new Date(s + 'T00:00:00');
+      return isNaN(d) ? (s || '') : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    };
 
     async function loadPost() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const slug = urlParams.get('slug');
-
-      if (!slug) {
-        showError();
-        return;
-      }
-
+      const slug = new URLSearchParams(window.location.search).get('slug');
+      if (!slug) { showError(); return; }
       try {
-        // Load posts index
-        const res = await fetch('../posts.json?v=1787000000');
-        postsData = await res.json();
-
-        if (!postsData || !postsData.posts) {
-          throw new Error('Failed to load posts');
-        }
-
-        // Find the post
-        currentPost = postsData.posts.find(p => p.slug === slug);
-
-        if (!currentPost) {
-          showError();
-          return;
-        }
-
-        // Load markdown content
+        const res = await fetch('../posts.json');
+        const data = await res.json();
+        if (!data || !data.posts) throw new Error('Failed to load posts');
+        currentPost = data.posts.find(p => p.slug === slug);
+        if (!currentPost) { showError(); return; }
         await loadMarkdownContent(currentPost.slug);
         renderPost();
-
-      } catch (error) {
-        console.error('Error loading post:', error);
+      } catch (err) {
+        console.error('Error loading post:', err);
         showError();
       }
     }
 
     async function loadMarkdownContent(slug) {
-      let content = null;
-
-      // Try to load markdown file
-      try {
-        const res = await fetch(`../posts/${slug}.md?v=1787000000`);
-        if (res.ok) {
-          content = await res.text();
-        }
-      } catch (e) {
-        console.error('Error loading markdown:', e);
-      }
-
-      if (!content) {
-        throw new Error('Markdown file not found');
-      }
-
-      // Strip YAML frontmatter before rendering
+      const res = await fetch(`../posts/${encodeURIComponent(slug)}.md`);
+      if (!res.ok) throw new Error('Markdown file not found');
+      let content = await res.text();
       content = content.replace(/^---[\s\S]*?---\n*/, '');
-      currentPost.content = marked.parse(content);
+      marked.setOptions({ breaks: true, gfm: true });
+      currentPost.html = marked.parse(content);
     }
 
     function renderPost() {
-      // Hide loading, show content
-      document.getElementById('loading').classList.add('hidden');
-      document.getElementById('post-content').classList.remove('hidden');
-
-      // Update page title
+      document.getElementById('loading').hidden = true;
+      document.getElementById('post-content').hidden = false;
       document.title = `${currentPost.title} | Rizki Perdana`;
-
-      // Render header
-      document.getElementById('post-date').textContent = currentPost.date || '';
+      document.getElementById('crumb-title').textContent = currentPost.category || 'Article';
+      document.getElementById('post-date').textContent = fmtDate(currentPost.date);
       document.getElementById('post-title').textContent = currentPost.title || 'Untitled';
       document.getElementById('post-excerpt').textContent = currentPost.excerpt || '';
 
-      // Category
-      const categoryEl = document.getElementById('post-category');
-      if (currentPost.category) {
-        categoryEl.textContent = currentPost.category;
-        categoryEl.classList.remove('hidden');
-      } else {
-        categoryEl.classList.add('hidden');
-      }
+      const cat = document.getElementById('post-category');
+      if (currentPost.category) { cat.textContent = currentPost.category; cat.hidden = false; } else cat.hidden = true;
 
-      // Tags
-      const tagsEl = document.getElementById('post-tags');
-      if (currentPost.tags && currentPost.tags.length > 0) {
-        tagsEl.innerHTML = currentPost.tags.map(tag => 
-          `<span class="text-xs text-flexoki-secondary">#${tag}</span>`
-        ).join('');
-        tagsEl.classList.remove('hidden');
-      } else {
-        tagsEl.classList.add('hidden');
-      }
+      const tags = document.getElementById('post-tags');
+      if (currentPost.tags && currentPost.tags.length) {
+        tags.innerHTML = currentPost.tags.map(t => `<span class="btag">#${t}</span>`).join('');
+        tags.hidden = false;
+      } else tags.hidden = true;
 
-      // Render markdown content
-      document.getElementById('markdown-content').innerHTML = currentPost.content;
+      document.getElementById('markdown-content').innerHTML = currentPost.html;
     }
 
     function showError() {
-      document.getElementById('loading').classList.add('hidden');
-      document.getElementById('error').classList.remove('hidden');
+      document.getElementById('loading').hidden = true;
+      document.getElementById('error').hidden = false;
     }
 
     function sharePost() {
       const url = window.location.href;
-      
       if (navigator.share) {
-        navigator.share({
-          title: currentPost?.title || 'Blog Post',
-          text: currentPost?.excerpt || '',
-          url: url
-        });
+        navigator.share({ title: currentPost?.title || 'Blog Post', text: currentPost?.excerpt || '', url });
+      } else if (window.rpCopy) {
+        window.rpCopy(url, 'Link copied to clipboard');
       } else {
-        // Fallback: copy to clipboard
-        navigator.clipboard.writeText(url).then(() => {
-          alert('Link copied to clipboard!');
-        });
+        navigator.clipboard?.writeText(url).then(() => alert('Link copied to clipboard!'));
       }
     }
 
-    // Initialize
-    loadPost();
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof marked === 'undefined') {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+        s.onload = loadPost;
+        s.onerror = showError;
+        document.head.append(s);
+      } else loadPost();
+    });
   </script>
 </body>
 </html>
