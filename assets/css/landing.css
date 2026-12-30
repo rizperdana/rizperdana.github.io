@@ -132,6 +132,9 @@
   .hrole .sep{display:none}
   .hlead{font-size:var(--v)}
 }
+@media (min-width:360px) and (max-width:560px){
+  .topbar .bghost{min-width:32px}
+}
 @media (max-width:480px){
   .fgrid{grid-template-columns:1fr}
   .fcol{border-right:0;padding-right:0}
