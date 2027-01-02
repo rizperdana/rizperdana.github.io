@@ -42,7 +42,8 @@
     const a = t.dataset.action;
     if (a === 'print') {
       closePop();
-      window.print();
+      if (window.rpDownloadCvPdf) window.rpDownloadCvPdf(t);
+      else window.print();
     } else if (a === 'copy-url') {
       rpCopy(URL_, 'CV link copied');
       closePop();

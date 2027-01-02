@@ -2,6 +2,9 @@
 .cbak{min-height:44px;min-width:44px;font-size:.75rem;color:var(--h);white-space:nowrap}
 .clbl{font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i);padding-left:var(--D);border-left:var(--R);white-space:nowrap}
 .cact{position:relative;display:flex;align-items:center;gap:var(--C)}
+.bprim[aria-busy="true"]{cursor:progress;opacity:.85}
+.bprim[aria-busy="true"]::after{content:"";width:.85em;height:.85em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:cv-spin .7s linear infinite;flex:none}
+@keyframes cv-spin{to{transform:rotate(360deg)}}
 .clay{display:grid;grid-template-columns:var(--z) minmax(0,1fr);gap:clamp(2rem,4.5vw,3rem);max-width:var(--y);margin-inline:auto;padding:clamp(1.75rem,4vw,3rem) clamp(1.25rem,4vw,3rem) clamp(3rem,7vw,5rem);align-items:start}
 .crail{position:sticky;top:80px}
 .cid h1{font-size:clamp(1.75rem,3vw,2.25rem);letter-spacing:-.03em;line-height:1.05}
