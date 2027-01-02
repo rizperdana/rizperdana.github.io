@@ -42,8 +42,9 @@
     const a = t.dataset.action;
     if (a === 'print') {
       closePop();
+      // Print only as a fallback when the PDF module is not on the page at all.
       if (window.rpDownloadCvPdf) window.rpDownloadCvPdf(t);
-      else window.print();
+      else if (!document.querySelector('script[src*="cv-pdf.js"]')) window.print();
     } else if (a === 'copy-url') {
       rpCopy(URL_, 'CV link copied');
       closePop();
