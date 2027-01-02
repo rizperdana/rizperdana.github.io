@@ -210,7 +210,7 @@
   const btns = () => document.querySelectorAll('[data-action="print"]');
   let downloading = false;
   let pending = null; // tap made while the library was loading; it runs once ready
-  let startedByPress = false; // this click is the echo of a pointerdown that already started a download
+  let echoUntil = 0; // a click before this time is the echo of the press that already started the download
   const setBusy = (on) => btns().forEach((b) => {
     b.setAttribute('aria-busy', on ? 'true' : 'false');
     b.disabled = on || downloading;
@@ -224,7 +224,7 @@
       if (pending) {
         const t = pending;
         pending = null;
-        if (window.PDFLib) window.rpDownloadCvPdf(t);
+        if (window.PDFLib) { echoUntil = performance.now() + 700; window.rpDownloadCvPdf(t, true); }
       }
     });
   };
@@ -238,12 +238,13 @@
     if (!t) return;
     pending = t;
     warm();
-    if (window.PDFLib) { startedByPress = true; window.rpDownloadCvPdf(t); } // cached lib: run now
+    if (window.PDFLib) { echoUntil = performance.now() + 700; window.rpDownloadCvPdf(t, true); } // cached lib: run now
   }, { capture: true });
 
-  window.rpDownloadCvPdf = async (trigger) => {
+  window.rpDownloadCvPdf = async (trigger, fromPress = false) => {
+    // A tap's click event lands after pointerdown; drop it even if the download already finished.
+    if (!fromPress && performance.now() < echoUntil) { echoUntil = 0; return; }
     if (downloading) {
-      if (startedByPress) { startedByPress = false; return; } // click echo of the press that started this download
       pending = pending || trigger; // real extra tap: run it when this download ends
       return;
     }
@@ -270,7 +271,6 @@
       console.error(err);
     } finally {
       downloading = false;
-      startedByPress = false;
       if (label) label.textContent = original;
       setBusy(false);
       const next = pending;
